@@ -43,6 +43,10 @@ Une ligne par couple trame et passerelle.
 | `sf`, `frequence`, `f_cnt` | conditions d'émission |
 | `nb_passerelles` | redondance, critère repris de Yorkshire Water |
 
+Depuis le 27/11, `rssi` et `snr` acceptent une valeur vide. Une trame très
+faible peut arriver sans SNR ; la contrainte NOT NULL faisait alors planter
+le pont, et la trame était perdue.
+
 ## Les quatre panneaux
 
 1. **RSSI par passerelle**, unité dBm. Empilement désactivé, sinon Grafana

@@ -83,16 +83,19 @@ def analyser(lignes):
             if not recues:
                 resultats[point, gw] = dict(emises=emises, recues=0)
                 continue
-            snr = mean(float(l["snr"]) for l in lg)
+            # Une trame très faible peut arriver sans SNR : elle compte comme
+            # reçue, mais n'entre pas dans les moyennes.
+            avec_snr = [l for l in lg if (l.get("snr") or "").strip()]
+            avec_rssi = [l for l in lg if (l.get("rssi") or "").strip()]
             marges = [
-                float(l["snr"]) - LIMITE_SNR.get(int(l["sf"]), -12.5) for l in lg
+                float(l["snr"]) - LIMITE_SNR.get(int(l["sf"]), -12.5) for l in avec_snr
             ]
             r = dict(
                 emises=emises,
                 recues=recues,
-                rssi=mean(float(l["rssi"]) for l in lg),
-                snr=snr,
-                marge=mean(marges),
+                rssi=mean(float(l["rssi"]) for l in avec_rssi) if avec_rssi else float("nan"),
+                snr=mean(float(l["snr"]) for l in avec_snr) if avec_snr else float("nan"),
+                marge=mean(marges) if marges else float("-inf"),
                 sf=sorted({int(l["sf"]) for l in lg}),
             )
             r["fiable"] = r["marge"] >= MARGE_MIN_DB and recues >= TAUX_MIN * emises
