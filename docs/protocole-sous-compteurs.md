@@ -80,10 +80,10 @@ En fin de campagne : `echo "" > ~/pont-lorawan/emplacement.txt`
 
 ## Exporter et analyser
 
-Sur le serveur, remplacer la date :
+Sur le serveur, remplacer la date. La connexion se fait avec l'utilisateur de la base, pas le compte Linux ; psql demande son mot de passe :
 
 ```bash
-psql -d propagation -c "\copy (SELECT horodatage, trame_id, emplacement, gateway_id, rssi, snr, sf, f_cnt FROM mesures_radio WHERE horodatage::date = '2026-11-27' AND emplacement IN ('SC1','SC2','SC3','SC4','CG') ORDER BY horodatage) TO 'sous-compteurs-2026-11-27.csv' CSV HEADER"
+psql -h localhost -U lorawan -d propagation -c "\copy (SELECT horodatage, trame_id, emplacement, gateway_id, rssi, snr, sf, f_cnt FROM mesures_radio WHERE horodatage::date = '2026-11-27' AND emplacement IN ('SC1','SC2','SC3','SC4','CG') ORDER BY horodatage) TO 'sous-compteurs-2026-11-27.csv' CSV HEADER"
 ```
 
 Puis, depuis le dépôt :
