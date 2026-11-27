@@ -21,7 +21,7 @@ propre à chaque compteur : sans elle, la trame arrive mais reste illisible.
 | Watteco Pulse SENS'O | Lecture d'un compteur à impulsions | Non | Fourni par Watteco | Devis Airicom ; piste pour le compteur général |
 | Thermokon CubicMeter (EBDS) | Détecteur de fuite à pince, sans coupure | À confirmer | À demander à EBDS | Piste détection de fuite |
 | Testeur Watteco NETW'O | Mesures de couverture | Non | Fourni par Watteco | En service |
-| Passerelles 7766554433221100, 7276ff0039090e67, 7276ff0039090e70 | Réception radio | Sans objet | Sans objet | En service |
+| Passerelles 7276ff0039090e67 (A04-A), 7276ff0039090e6b (307), 7276ff0039090e70 (toit) | Réception radio | Sans objet | Sans objet | En service au 27/11 ; la 7766554433221100 est hors ligne depuis le 20/11 |
 | Compteur général EDBR | Compteur du distributeur | Clés détenues par EDBR s'il a une tête radio | Sans objet | Marque et modèle à relever (Itron supposé) |
 
 ## À demander pour chaque compteur commandé
