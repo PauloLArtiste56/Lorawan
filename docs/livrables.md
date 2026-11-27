@@ -18,10 +18,10 @@ de données de consommation d'énergie.*
 
 | # | Livrable | État | Où |
 |---|----------|------|-----|
-| T1 | Revue des matériels et logiciels disponibles | 🟡 v2 en cours | Sommaire élargi soumis à validation : [`etat-de-l-art-sommaire.md`](etat-de-l-art-sommaire.md). v1 : [`Etat-de-l-art.docx`](Etat-de-l-art.docx) |
-| T2 | Plan de déploiement (support AutoCAD ou équivalent) | ⏳ à faire | — |
-| T3 | Étude de propagation LoRaWAN, entre simulation et réalité terrain | 🟡 en cours | Testeur NETW'O opérationnel ; [`fiche-releve-passerelles.md`](fiche-releve-passerelles.md) — premières mesures faites |
-| T4 | Identification des matériels complémentaires (capteurs / compteurs) + devis fournisseur | 🟡 en cours | [`materiel.md`](materiel.md) — références identifiées ; [`grille-diagnostic-plombier.md`](grille-diagnostic-plombier.md) |
+| T1 | Revue des matériels et logiciels disponibles | 🟡 v4 rédigée, fin prévue début décembre | [`Etat-de-l-art-v4.docx`](Etat-de-l-art-v4.docx) : 11 pages, introduction et parties 1 à 8, sur le plan des encadrants |
+| T2 | Plan de déploiement (support AutoCAD ou équivalent) | 🟡 amorcé | Bloc sous-compteur dans [`../plans/`](../plans/), tuto [`Tuto-nanoCAD-Free.docx`](Tuto-nanoCAD-Free.docx) ; plan d'ensemble à produire |
+| T3 | Étude de propagation LoRaWAN, entre simulation et réalité terrain | 🟡 mesure et théorie faites, analyse à conclure | Campagne du 08/10 aux compteurs ([`campagne-propagation-2026-10-08.md`](campagne-propagation-2026-10-08.md)) ; balayage de 23 points le 13/11 et carte théorique UIT-R P.1238, optimiste de 20 dB en moyenne ([`balayage-2026-11-13.md`](balayage-2026-11-13.md)). Reste : essai de déplacement de la e70, Maupertuis |
+| T4 | Identification des matériels complémentaires (capteurs / compteurs) + devis fournisseur | 🟡 en cours, commande prévue fin novembre | [`materiel.md`](materiel.md), [`Comparatif-materiel.docx`](Comparatif-materiel.docx), [`equipements-lorawan-eau.md`](equipements-lorawan-eau.md) ; diamètres du plombier pas encore reportés dans [`grille-diagnostic-plombier.md`](grille-diagnostic-plombier.md) |
 | T5 | Devis d'installation | ⏳ à faire | — |
 | T6 | Suivi des travaux, mise en œuvre logicielle et matérielle dans la plateforme ECAM | ⏳ à faire | — |
 | T7 | Rapport technique d'installation et d'exploitation | ⏳ à faire | — |
@@ -35,7 +35,7 @@ de données de consommation d'énergie.*
 | G3 | Planning et jalons | 🟢 fait | [`planning-180h.md`](planning-180h.md), [`seances.csv`](seances.csv) |
 | G4 | Répartition des rôles et responsabilités | 🟡 amorcé | Équipe de deux : Paul Thiboult et Lilian Grot |
 | G5 | Analyse des risques et plan d'actions | 🟡 amorcé | [`prompt-gantt.md`](prompt-gantt.md) (registre R1–R12), [`planning-180h.md`](planning-180h.md#chemin-critique) |
-| G6 | Suivi d'avancement : réunions, comptes rendus, indicateurs | 🟡 en cours | [`reunion-2026-09-17.md`](reunion-2026-09-17.md) — compte rendu à produire après la réunion |
+| G6 | Suivi d'avancement : réunions, comptes rendus, indicateurs | 🟡 en cours | [`reunion-2026-09-17.md`](reunion-2026-09-17.md), [`reunion-2026-09-18.md`](reunion-2026-09-18.md), [`reunion-2026-11-03.md`](reunion-2026-11-03.md) |
 | G7 | Suivi des ressources : matériel, logiciels, budget, temps | ⏳ à faire | — |
 | G8 | Gestion des évolutions et des modifications | ⏳ à faire | — |
 | G9 | Rapport final de projet | ⏳ à faire | — |

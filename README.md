@@ -29,15 +29,12 @@ se fait **dans la plateforme ECAM existante** (livrable T6).
 
 ## État du projet
 
-Phase de cadrage. Le cahier des charges (livrable G1) est **à produire par
-l'équipe** — ce n'est pas une donnée d'entrée du projet.
-
-Sept questions conditionnent le périmètre et sont à poser aux encadrants ; elles
-sont listées [en fin de `livrables.md`](docs/livrables.md#questions-à-poser-aux-encadrants).
-La plus structurante : **qu'est-ce que « la plateforme ECAM » contient déjà ?**
-Tant qu'on ne sait pas s'il existe une passerelle, un serveur de réseau et une
-base de données, on ne peut pas distinguer ce qui est à intégrer de ce qui est
-à construire.
+Fin novembre 2026 : cadrage terminé, étude de propagation mesurée et
+modélisée, commande des sous-compteurs en préparation. La date qui fixe le
+calendrier est le **21/12**, pose des quatre sous-compteurs par le plombier.
+Le compteur général (EDBR) reste le point bloquant. Détail dans
+[`livrables.md`](docs/livrables.md) et le
+[compte rendu du 03/11](docs/reunion-2026-11-03.md).
 
 ## Documentation
 
