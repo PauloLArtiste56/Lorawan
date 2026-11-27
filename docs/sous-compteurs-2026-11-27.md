@@ -9,7 +9,7 @@ passerelle est ensuite étudiée isolément. Protocole :
 
 | Élément | Valeur |
 |---|---|
-| Date | 27/11/2026, de 15 h 07 à 15 h 41 |
+| Date | 27/11/2026, de 15 h 07 à 15 h 52 (seconde mesure au SC3, `SC3b`, de 15 h 47 à 15 h 52) |
 | Émetteur | Testeur NETW'O, salves de 5 trames à 15 s d'intervalle, 3 à 4 salves par point |
 | Facteur d'étalement | **SF7** sur toutes les trames : le SF n'a pas pu être fixé, l'ADR l'a réglé sur la meilleure passerelle |
 | Passerelles | e67 (local Eth, A04-A), e6b (salle 307), e70 (toit). La 7766 est hors ligne depuis le 20/11 |
@@ -41,12 +41,18 @@ Trames reçues sur émises, RSSI moyen, SNR moyen, marge sur la limite de SF7.
 |---|---|---|---|---|---|
 | SC1 | 0/15 | 15/15, -112 dBm, -0,6 dB, marge 6,9 dB | 15/15, -97 dBm, 8,8 dB, marge 16,3 dB | 2 | Validé |
 | SC2 | 14/15, -68 dBm, 8,4 dB, marge 15,9 dB | 0/15 | 12/15, -119 dBm, -1,8 dB, marge 5,7 dB | 2 | Validé, e70 en limite |
-| SC3 | 0/15 | 15/15, -109 dBm, 2,9 dB, marge 10,4 dB | 12/15, -101 dBm, 8,3 dB, marge 15,8 dB | 2 | Validé, e70 en limite |
+| SC3 | 0/15 | 15/15, -109 dBm, 2,9 dB, marge 10,4 dB | 12/15, -101 dBm, 8,3 dB, marge 15,8 dB | 2 | Voir SC3b |
+| SC3b | 0/15 | 15/15, -102 dBm, 7,9 dB, marge 15,4 dB | **11/15**, -109 dBm, 5,0 dB, marge 12,5 dB | **1** | **Une seule passerelle** |
 | SC4 | 14/15, -103 dBm, 1,3 dB, marge 8,8 dB | 0/15 | 14/15, -107 dBm, 7,6 dB, marge 15,1 dB | 2 | Validé |
 | CG | 0/19 | 1/19 | 17/19, -104 dBm, 8,2 dB, marge 15,7 dB | **1** | Une seule passerelle |
 
-Trames reçues par aucune passerelle : 2 sur 79, toutes deux au CG (trames 36
+Trames reçues par aucune passerelle : 2 sur 94, toutes deux au CG (trames 36
 et 50). Aux quatre sous-compteurs, chaque trame émise a été reçue.
+
+**Au SC3, la e70 n'est pas fiable.** Sur les deux mesures, elle reçoit 23
+trames sur 30 (77 %), sous le seuil de 80 %, et 23 sur 31 si l'on compte la
+trame 19 émise pendant la première mesure. Le SC3 ne repose donc que sur la
+e6b.
 
 ## Chaque passerelle isolée
 
@@ -54,13 +60,13 @@ Les points qu'elle couvrirait de façon fiable si elle était la seule.
 
 | Passerelle | Points couverts | Ce qu'elle apporte |
 |---|---|---|
-| **e70 (toit)** | **5/5** : SC1, SC2, SC3, SC4, CG | Couvre tout seule l'ensemble des points. Seule à couvrir le CG |
+| **e70 (toit)** | **4/5** : SC1, SC2, SC4, CG | Couvre presque tout seule. Seule à couvrir le CG. Pertes répétées au SC3 |
 | e6b (307) | 2/5 : SC1, SC3 | Le S3, le S4 et l'annexe. Ne reçoit rien au SC2 ni au SC4 |
 | e67 (A04-A) | 2/5 : SC2, SC4 | Le côté du SC2 et de Maupertuis. Ne reçoit rien ailleurs |
 
 La e6b et la e67 se partagent le bâtiment sans se chevaucher : chacune couvre
 deux sous-compteurs, et à elles deux elles couvrent les quatre. La e70 vient
-par-dessus et double chaque point.
+par-dessus et double chaque point, sauf le SC3.
 
 ## Perte d'une passerelle
 
@@ -70,13 +76,12 @@ Passerelles fiables restantes à chaque point si l'une tombe.
 |---|---|---|---|
 | SC1 | 2 | 1 | 1 |
 | SC2 | 1 (e70 en limite) | 2 | 1 |
-| SC3 | 2 | 1 (e70 en limite) | 1 |
+| SC3 | 1 | **0** | 1 |
 | SC4 | 1 | 2 | 1 |
 | CG | 1 | 1 | **0** |
 
-- **Les quatre sous-compteurs restent couverts quelle que soit la passerelle
-  qui tombe.**
-- **Le CG est perdu si la e70 tombe.**
+- **Le SC3 est perdu si la e6b tombe**, et **le CG si la e70 tombe.**
+- Le SC1 et le SC4 restent couverts quelle que soit la passerelle qui tombe.
 - Si la e67 tombe, le SC2 ne tient plus qu'à la e70 à -119 dBm, en limite.
 
 ## Comparaison avec le 08/10
@@ -85,32 +90,34 @@ Passerelles fiables restantes à chaque point si l'une tombe.
 |---|---|---|---|
 | SC1 | 1 passerelle fiable, non validé | 2, validé | La e70 sur le toit passe de -113 à -97 dBm ; la e6b apporte la deuxième |
 | SC2 | 2 | 2 | La e67 au A04-A passe de -104 à -68 dBm ; la e70 baisse de -113 à -119 dBm |
-| SC3 | 2 | 2 | La e67 ne le reçoit plus (-80 dBm le 08/10, depuis la DSI) ; la e6b la remplace |
+| SC3 | 2 | 1 | La e67 ne le reçoit plus (-80 dBm le 08/10, depuis la DSI) ; la e6b la remplace, la e70 perd des trames |
 | SC4 | 2 | 2 | Nouvel emplacement, après les toilettes : pas directement comparable |
 | CG | non mesuré | 1 | Première mesure |
 
 Le 08/10, les deux passerelles utiles (e67 et e70) étaient côte à côte à la
-DSI et ne se complétaient pas. Les trois emplacements actuels sont répartis,
-et le seul point qui n'était pas validé l'est maintenant.
+DSI et ne se complétaient pas. Les trois emplacements actuels sont répartis :
+le SC1 est maintenant validé, mais le SC3 a perdu sa deuxième passerelle.
 
 ## Points à creuser
 
-1. **La e70 au SC3.** Elle perd les trames 15, 16 et 17, puis la 19, soit
-   presque toute la troisième salve, alors qu'elle reçoit tout le reste à
-   -101 dBm. Des pertes groupées sur une minute évoquent un événement ponctuel
-   (personne ou porte près du testeur) plutôt que la portée. La trame 19 a été
-   émise pendant cette salve mais étiquetée `trajet` ; si on la rattache au
-   SC3, la e70 tombe à 12/16, soit 75 %, sous le seuil. **Une nouvelle mesure
-   de 5 minutes au SC3 tranchera.** Le point reste couvert dans tous les cas
-   par la e6b (16 trames sur 16, marge de 10 dB).
+1. **La e70 au SC3 devient sourde pendant une minute environ.** Première
+   mesure : trames 15 à 17 et 19 perdues, de 15 h 11 à 15 h 12. Seconde
+   mesure : trames 89 à 92, de 15 h 48 min 43 s à 15 h 49 min 47 s. Le reste
+   du temps, elle reçoit tout avec 12 à 16 dB de marge. Ce n'est donc pas la
+   portée. Deux pistes : une cause locale et intermittente près du SC3 (machine
+   du S4, porte, passage), ou des absences de la passerelle elle-même, qu'on
+   n'a pourtant pas vues au SC1 ni au SC4. Pour trancher, regarder dans
+   ChirpStack si la e70 reçoit les autres capteurs du voisinage pendant ces
+   minutes-là. Entre les deux mesures, la e6b gagne 7 dB et la e70 en perd 8 :
+   le testeur n'était sans doute pas exactement au même endroit.
 2. **La e70 au SC2** : reçue, mais à -119 dBm et avec une marge de 5,7 dB.
    Une trame est descendue à -7 dB de SNR, à 0,5 dB de la limite de SF7.
 3. **Le CG ne dépend que de la e70.** À traiter selon la piste retenue pour le
    compteur général : s'il est lu par EDBR, la question ne se pose pas ; s'il
    est équipé par nos soins, accepter cette dépendance ou rapprocher une
    passerelle.
-4. **La e67 et la e6b ne se recouvrent nulle part.** Ce n'est pas un défaut
-   tant que la e70 fonctionne, mais aucun point n'a de redondance sans elle.
+4. **La e67 et la e6b ne se recouvrent nulle part.** Sans la e70, aucun point
+   n'a de redondance.
 
 ## Limites
 
