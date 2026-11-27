@@ -130,3 +130,26 @@ le SC1 est maintenant validé, mais le SC3 a perdu sa deuxième passerelle.
   change pas le verdict du CG (18 sur 20 si on la rattache).
 - Hauteurs, état des trappes et du regard du CG, positions exactes des
   passerelles : à compléter depuis les notes et les photos de la campagne.
+
+## Graphiques
+
+Pour la présentation aux encadrants, dans `img-sous-compteurs/` :
+
+| Image | Ce qu'elle montre |
+|---|---|
+| [`0-chiffres-cles.png`](img-sous-compteurs/0-chiffres-cles.png) | 3 sous-compteurs validés sur 4, 4 emplacements sur 5 couverts par la e70 seule, 2 trames perdues sur 94 |
+| [`1-chaque-passerelle-chaque-compteur.png`](img-sous-compteurs/1-chaque-passerelle-chaque-compteur.png) | L'étude par passerelle isolée : verdict de chaque passerelle à chaque compteur, et ce qui reste si l'une tombe |
+| [`2-critere-de-fiabilite.png`](img-sous-compteurs/2-critere-de-fiabilite.png) | Taux de réception et marge de SNR de chaque couple, avec la zone fiable |
+| [`3-sc3-pertes-de-la-e70.png`](img-sous-compteurs/3-sc3-pertes-de-la-e70.png) | Les deux mesures au SC3, trame par trame : les séries de pertes de la e70 |
+| [`4-evolution-depuis-le-08-10.png`](img-sous-compteurs/4-evolution-depuis-le-08-10.png) | Passerelles fiables par compteur, le 08/10 et le 27/11 |
+
+Les mêmes graphiques, avec info-bulles et sources, forment le tableau de bord
+[Couverture LoRaWAN des sous-compteurs](https://claude.ai/artifact/F4ssVj2j6F3YzAFJR6R6vF)
+sur claude.ai (privé tant qu'il n'est pas partagé). Sa page est
+`tools/graphiques-sous-compteurs.html` ; les images se régénèrent avec
+`tools/build-graphiques-sous-compteurs.js` (voir l'en-tête du script). Le
+résumé de la campagne du 08/10 utilisé pour la comparaison est dans
+[`campagne-2026-10-08-resume.csv`](campagne-2026-10-08-resume.csv).
+
+Dans ces graphiques, les deux mesures du SC3 sont réunies (23 trames sur 30
+pour la e70) et les trames étiquetées `trajet` ne sont pas comptées.

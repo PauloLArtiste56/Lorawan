@@ -1,0 +1,816 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+  .scp { display: grid; gap: var(--cds-gap-xl, 24px); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body, 14px); line-height: 1.45; }
+  .scp p { margin: 0; }
+  .scp-tete { display: grid; gap: var(--cds-gap-sm, 8px); max-width: 60rem; }
+  .scp-sur { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); letter-spacing: 0.02em; }
+  .scp-titre { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title, 26px); line-height: 1.2; }
+  .scp-chapo { font-size: var(--cds-font-size-heading, 18px); line-height: 1.4; }
+  .scp-chapo b { font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-contexte { color: var(--color-fg-muted); max-width: 52rem; }
+
+  .scp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--cds-gap-md, 12px); }
+  .scp-kpi, .scp-carte { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius, 8px); padding: var(--cds-pad-lg, 16px); }
+  .scp-kpi { display: grid; gap: var(--cds-gap-xs, 4px); align-content: start; }
+  .scp-kpi-lib { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); }
+  .scp-kpi-val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.25rem; line-height: 1.1; }
+  .scp-kpi-val [data-draw] { display: inline-block; min-width: 1ch; }
+  .scp-kpi-note { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); }
+
+  .scp-carte { display: grid; gap: var(--cds-gap-md, 12px); min-width: 0; }
+  .scp-carte h2 { margin: 0; font-size: var(--cds-font-size-heading, 18px); font-weight: var(--cds-font-weight-medium, 600); line-height: 1.3; }
+  .scp-sous { color: var(--color-fg-muted); max-width: 52rem; }
+  .scp-note-bas { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); max-width: 52rem; }
+
+  .scp-legende { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs, 4px) var(--cds-gap-lg, 16px); font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); align-items: center; }
+  .scp-legende > span { display: inline-flex; align-items: center; gap: 6px; }
+  .scp-forme { width: 12px; height: 12px; overflow: visible; flex: none; }
+  .scp-forme-croix { fill: none; stroke: var(--color-fg-muted); stroke-width: 2; stroke-linecap: round; }
+  .scp-forme-seuil { stroke: var(--cds-chart-reference, var(--color-fg-muted)); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .scp-forme-avant { fill: none; stroke: var(--cds-chart-muted); stroke-width: 2; }
+  .scp-forme-apres { fill: var(--color-fg); }
+
+  .scp-badge { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; color: #fff; flex: none; }
+  .scp-badge[data-statut="fiable"] { background: var(--color-ok); }
+  .scp-badge[data-statut="limite"] { background: var(--color-warn); color: #0b0b0b; }
+  .scp-badge[data-statut="insuffisant"] { background: var(--color-bad); }
+  .scp-badge[data-statut="absent"] { background: transparent; color: var(--color-fg-muted); box-shadow: inset 0 0 0 1.5px var(--cds-chart-muted); }
+
+  .scp-defile { overflow-x: auto; }
+  .scp-matrice { width: 100%; min-width: 40rem; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+  .scp-matrice th, .scp-matrice td { text-align: left; vertical-align: top; padding: 0; font-weight: 400; }
+  .scp-matrice thead th { padding: 0 10px 2px; font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); }
+  .scp-matrice thead th:first-child { width: 8.5rem; }
+  .scp-gw { display: flex; align-items: center; gap: 6px; color: var(--color-fg); font-size: var(--cds-font-size-body, 14px); font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-gw-lieu { display: block; }
+  .scp-matrice tbody th, .scp-matrice tfoot th { padding: 10px 10px 10px 0; }
+  .scp-pt { display: block; font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-pt-lieu { display: block; font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); }
+  .scp-cell { display: grid; gap: 2px; border-radius: 6px; padding: 9px 10px; height: 100%; box-sizing: border-box; }
+  .scp-matrice td { height: 1px; }
+  .scp-cell[data-statut="fiable"] { background: color-mix(in srgb, var(--color-ok) 13%, transparent); }
+  .scp-cell[data-statut="limite"] { background: color-mix(in srgb, var(--color-warn) 20%, transparent); }
+  .scp-cell[data-statut="insuffisant"] { background: color-mix(in srgb, var(--color-bad) 13%, transparent); }
+  .scp-cell[data-statut="absent"] { background: color-mix(in srgb, var(--color-fg) 4%, transparent); }
+  .scp-cell-statut { display: flex; align-items: center; gap: 6px; font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-cell-val { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .scp-matrice tfoot th { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); }
+  .scp-matrice tfoot td { padding: 6px 10px 0; border-top: 1px solid var(--color-border-line); }
+  .scp-iso { font-weight: var(--cds-font-weight-medium, 600); }
+
+  .scp-graphe { position: relative; min-height: 18rem; }
+  .scp-graphe svg { display: block; overflow: visible; font-family: var(--font-anthropic-sans); }
+  .scp-graphe text { font-size: var(--cds-font-size-caption, 12px); fill: var(--cds-text-secondary, var(--color-fg-muted)); }
+  .scp-graphe .scp-etiquette { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-graphe .scp-titre-panneau { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-graphe .scp-annotation { fill: var(--color-fg); }
+  .scp-grille { stroke: var(--cds-chart-grid); stroke-width: 1; }
+  .scp-axe { stroke: var(--cds-chart-axis); stroke-width: 1; }
+  .scp-seuil { stroke: var(--cds-chart-reference, var(--color-fg-muted)); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .scp-zone { fill: var(--color-ok); fill-opacity: 0.09; }
+  .scp-panne { fill: var(--color-bad); fill-opacity: 0.09; }
+  .scp-point { stroke: var(--color-panel); stroke-width: 2; }
+  .scp-trait { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .scp-perdue { fill: none; stroke-width: 2.25; stroke-linecap: round; }
+  .scp-cible { fill: transparent; cursor: default; outline: none; }
+  .scp-cible:focus-visible { stroke: var(--color-fg); stroke-width: 1.5; }
+  .scp-bulle { position: absolute; z-index: 2; pointer-events: none; max-width: 17rem; padding: 8px 10px; border-radius: 6px; background: var(--cds-surface-popover, var(--color-panel)); border: 1px solid var(--cds-border, var(--color-border-line)); box-shadow: var(--cds-shadow-popover, 0 4px 14px rgba(0,0,0,.12)); font-size: var(--cds-font-size-caption, 12px); line-height: 1.4; }
+  .scp-bulle-val { color: var(--color-fg); font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-bulle-lib { color: var(--cds-text-secondary, var(--color-fg-muted)); }
+  .scp-panneaux { display: flex; flex-wrap: wrap; gap: var(--cds-gap-lg, 16px); }
+  .scp-panneaux > svg { flex: 1 1 20rem; min-width: 0; }
+
+  .scp-evo { display: grid; grid-template-columns: 8.5rem minmax(9rem, 1fr) minmax(0, 1.25fr); align-items: center; column-gap: var(--cds-gap-md, 12px); }
+  .scp-evo-axe, .scp-evo-piste { display: block; width: 100%; overflow: visible; }
+  .scp-evo-lib { padding: 6px 0; }
+  .scp-evo-note { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); }
+  .scp-evo-note b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-evo .scp-tick { font-size: var(--cds-font-size-caption, 12px); fill: var(--cds-text-secondary, var(--color-fg-muted)); }
+  .scp-evo-avant { fill: var(--color-panel); stroke: var(--cds-chart-muted); stroke-width: 2; }
+  .scp-evo-apres { fill: var(--color-fg); stroke: var(--color-panel); stroke-width: 2; }
+  .scp-evo-lien { stroke: var(--cds-chart-muted); stroke-width: 2; }
+  .scp-evo-fleche { fill: var(--cds-chart-muted); }
+  @container (max-width: 36rem) { .scp-evo { grid-template-columns: 6.5rem 1fr; } .scp-evo-note { grid-column: 1 / -1; padding-bottom: 6px; } .scp-evo-vide { display: none; } }
+  .scp-evo-cadre { container-type: inline-size; }
+
+  .scp-notes { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md, 12px); color: var(--color-fg-muted); }
+  .scp-notes summary { cursor: pointer; color: var(--color-fg); font-weight: var(--cds-font-weight-medium, 600); }
+  .scp-notes ul { margin: var(--cds-gap-sm, 8px) 0 0; padding-left: 1.2rem; display: grid; gap: 6px; max-width: 56rem; }
+</style>
+
+<div class="scp">
+  <header class="scp-tete" id="tete">
+    <p class="scp-sur">ECAM · PRI LoRaWAN · étude de propagation (livrable T3) · campagne du 27/11/2026</p>
+    <h1 class="scp-titre">Couverture radio des emplacements de compteurs, passerelle par passerelle</h1>
+    <p class="scp-chapo"><b data-draw="valides" data-source="parPoint" class="dash-skeleton"></b> ont au moins deux passerelles fiables ; <b data-draw="fragiles" data-source="parPoint" class="dash-skeleton"></b> ne tiennent qu'à une seule.</p>
+    <p class="scp-contexte">Le testeur NETW'O a été posé à l'emplacement exact de chaque futur sous-compteur (SC1 à SC4) et du compteur général (CG). Trois passerelles étaient en service : e67 au local Eth (A04-A), e6b en salle 307 et e70 sur le toit. Chaque passerelle est étudiée isolément : ce qu'elle reçoit, et ce qui se passe si elle tombe.</p>
+  </header>
+
+  <section class="scp-kpis" id="chiffres-cles" aria-label="Chiffres clés">
+    <div class="scp-kpi" id="kpi-valides">
+      <p class="scp-kpi-lib">Sous-compteurs validés</p>
+      <p class="scp-kpi-val"><span data-draw="kpi" data-champ="sc_valides" data-source="bilan" data-field="sc_valides" data-row="0" class="dash-skeleton"></span> sur <span data-draw="kpi" data-champ="sc_total" data-source="bilan" data-field="sc_total" data-row="0" class="dash-skeleton"></span></p>
+      <p class="scp-kpi-note">au moins deux passerelles fiables chacun</p>
+    </div>
+    <div class="scp-kpi" id="kpi-meilleure">
+      <p class="scp-kpi-lib">Emplacements couverts par la <span data-draw="kpi" data-champ="meilleure" data-source="bilan" data-field="meilleure" data-row="0" class="dash-skeleton"></span> à elle seule</p>
+      <p class="scp-kpi-val"><span data-draw="kpi" data-champ="meilleure_couverts" data-source="bilan" data-field="meilleure_couverts" data-row="0" class="dash-skeleton"></span> sur <span data-draw="kpi" data-champ="points_total" data-source="bilan" data-field="points_total" data-row="0" class="dash-skeleton"></span></p>
+      <p class="scp-kpi-note">la passerelle qui en couvre le plus</p>
+    </div>
+    <div class="scp-kpi" id="kpi-perdues">
+      <p class="scp-kpi-lib">Trames reçues par aucune passerelle</p>
+      <p class="scp-kpi-val"><span data-draw="kpi" data-champ="trames_perdues" data-source="bilan" data-field="trames_perdues" data-row="0" class="dash-skeleton"></span> sur <span data-draw="kpi" data-champ="trames_emises" data-source="bilan" data-field="trames_emises" data-row="0" class="dash-skeleton"></span></p>
+      <p class="scp-kpi-note">sur l'ensemble des emplacements mesurés</p>
+    </div>
+  </section>
+
+  <section class="scp-carte" id="matrice">
+    <h2>Ce que chaque passerelle reçoit, compteur par compteur</h2>
+    <p class="scp-sous">Une passerelle est fiable pour un compteur si elle reçoit au moins <span data-draw="seuil" data-seuil="taux" class="dash-skeleton"></span> des trames émises, avec une marge de SNR d'au moins <span data-draw="seuil" data-seuil="marge" class="dash-skeleton"></span> sur la limite de démodulation. Un compteur est validé avec au moins deux passerelles fiables : il reste couvert si l'une tombe.</p>
+    <div class="scp-legende" aria-label="Légende">
+      <span><span class="scp-badge" data-statut="fiable" aria-hidden="true">✓</span>Fiable</span>
+      <span><span class="scp-badge" data-statut="limite" aria-hidden="true">!</span><span>Fiable de justesse (moins de <span data-draw="seuil" data-seuil="justesseTaux" class="dash-skeleton"></span> des trames ou moins de <span data-draw="seuil" data-seuil="justesseMarge" class="dash-skeleton"></span> de marge)</span></span>
+      <span><span class="scp-badge" data-statut="insuffisant" aria-hidden="true">✕</span>Insuffisant</span>
+      <span><span class="scp-badge" data-statut="absent" aria-hidden="true">0</span>Ne reçoit pas</span>
+    </div>
+    <div class="scp-defile">
+      <table class="scp-matrice">
+        <thead>
+          <tr>
+            <th scope="col">Compteur</th>
+            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="0" viewBox="-6 -6 12 12" aria-hidden="true"><circle r="5"></circle></svg>e67</span><span class="scp-gw-lieu">local Eth, A04-A</span></th>
+            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b</span><span class="scp-gw-lieu">salle 307</span></th>
+            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70</span><span class="scp-gw-lieu">toit</span></th>
+            <th scope="col"><span class="scp-gw">Bilan</span><span class="scp-gw-lieu">si une passerelle tombe</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="scp-pt">SC1</span><span class="scp-pt-lieu">Annexe NE</span></th>
+            <td data-draw="cellule" data-point="SC1" data-passerelle="e67" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="SC1" data-passerelle="e6b" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="SC1" data-passerelle="e70" class="dash-skeleton"></td>
+            <td data-draw="bilan-point" data-point="SC1" class="dash-skeleton"></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="scp-pt">SC2</span><span class="scp-pt-lieu">Ve et toilettes</span></th>
+            <td data-draw="cellule" data-point="SC2" data-passerelle="e67" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="SC2" data-passerelle="e6b" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="SC2" data-passerelle="e70" class="dash-skeleton"></td>
+            <td data-draw="bilan-point" data-point="SC2" class="dash-skeleton"></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="scp-pt">SC3</span><span class="scp-pt-lieu">S4, deux mesures</span></th>
+            <td data-draw="cellule" data-point="SC3" data-passerelle="e67" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="SC3" data-passerelle="e6b" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="SC3" data-passerelle="e70" class="dash-skeleton"></td>
+            <td data-draw="bilan-point" data-point="SC3" class="dash-skeleton"></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="scp-pt">SC4</span><span class="scp-pt-lieu">Maupertuis</span></th>
+            <td data-draw="cellule" data-point="SC4" data-passerelle="e67" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="SC4" data-passerelle="e6b" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="SC4" data-passerelle="e70" class="dash-skeleton"></td>
+            <td data-draw="bilan-point" data-point="SC4" class="dash-skeleton"></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="scp-pt">CG</span><span class="scp-pt-lieu">Compteur général</span></th>
+            <td data-draw="cellule" data-point="CG" data-passerelle="e67" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="CG" data-passerelle="e6b" class="dash-skeleton"></td>
+            <td data-draw="cellule" data-point="CG" data-passerelle="e70" class="dash-skeleton"></td>
+            <td data-draw="bilan-point" data-point="CG" class="dash-skeleton"></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Seule, elle couvre</th>
+            <td data-draw="isolee" data-passerelle="e67" class="dash-skeleton"></td>
+            <td data-draw="isolee" data-passerelle="e6b" class="dash-skeleton"></td>
+            <td data-draw="isolee" data-passerelle="e70" class="dash-skeleton"></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="scp-carte" id="critere">
+    <h2>Pourquoi une passerelle est fiable ou non</h2>
+    <p class="scp-sous">Chaque point est une passerelle à l'emplacement d'un compteur. Pour être fiable, il doit se trouver dans la zone verte : assez de trames reçues (axe horizontal) et assez de marge de SNR au-dessus de la limite de démodulation à SF7, soit <span data-draw="seuil" data-seuil="limite7" class="dash-skeleton"></span> (axe vertical). Les passerelles qui ne reçoivent rien n'y figurent pas.</p>
+    <div class="scp-legende" aria-label="Légende">
+      <span><svg class="scp-forme" data-serie="0" viewBox="-6 -6 12 12" aria-hidden="true"><circle r="5"></circle></svg>e67 · local Eth, A04-A</span>
+      <span><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b · salle 307</span>
+      <span><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70 · toit</span>
+    </div>
+    <div class="scp-graphe" data-draw="nuage" data-source="parPasserelle"></div>
+  </section>
+
+  <section class="scp-carte" id="sc3">
+    <h2>Au SC3, la e70 perd ses trames par séries</h2>
+    <p class="scp-sous">SNR de chaque trame lors des deux mesures au SC3. Juste avant et juste après chaque série de pertes, la e70 reçoit avec une marge confortable : ce n'est pas une question de portée. La e6b, elle, reçoit toutes les trames.</p>
+    <div class="scp-legende" aria-label="Légende">
+      <span><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b · salle 307</span>
+      <span><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70 · toit</span>
+      <span><svg class="scp-forme" viewBox="-6 -6 12 12" aria-hidden="true"><path class="scp-forme-croix" d="M-4,-4L4,4M4,-4L-4,4"></path></svg>trame perdue</span>
+      <span><svg class="scp-forme" viewBox="-6 -6 12 12" aria-hidden="true"><path class="scp-forme-seuil" d="M-6,0H6"></path></svg>limite de démodulation à SF7</span>
+    </div>
+    <div class="scp-graphe" data-draw="chrono" data-source="chronoSC3"></div>
+    <p class="scp-note-bas">La trame 19, émise juste après la première série, a aussi été perdue par la e70 ; prise pendant la dernière salve, elle est étiquetée trajet et ne figure pas ici.</p>
+  </section>
+
+  <section class="scp-carte" id="evolution">
+    <h2>Depuis le 08/10, le SC1 est gagné et le SC3 perdu</h2>
+    <p class="scp-sous">Nombre de passerelles fiables à chaque compteur. Le 08/10, la e67 et la e70 étaient côte à côte à la DSI. Le 27/11 est mesuré à SF7, plus sévère que le SF9 du 08/10.</p>
+    <div class="scp-legende" aria-label="Légende">
+      <span><svg class="scp-forme" viewBox="-6 -6 12 12" aria-hidden="true"><circle class="scp-forme-avant" r="4.5"></circle></svg>08/10</span>
+      <span><svg class="scp-forme" viewBox="-6 -6 12 12" aria-hidden="true"><circle class="scp-forme-apres" r="4.5"></circle></svg>27/11</span>
+      <span><svg class="scp-forme" viewBox="-6 -6 12 12" aria-hidden="true"><path class="scp-forme-seuil" d="M0,-6V6"></path></svg>validé à partir de deux</span>
+    </div>
+    <div class="scp-evo-cadre">
+      <div class="scp-graphe" data-draw="evolution" data-source="evolution"></div>
+    </div>
+  </section>
+
+  <details class="scp-notes" id="methode">
+    <summary>Méthode, critère et limites</summary>
+    <ul>
+      <li>Testeur NETW'O posé à l'emplacement et à la hauteur du futur compteur, par salves de 5 trames à 15 s d'intervalle : 15 à 19 trames par emplacement. Le SC3 a été mesuré deux fois ; les deux mesures sont réunies ici.</li>
+      <li>Les trames émises sont comptées par le compteur de trames du testeur : une trame reçue par aucune passerelle compte bien comme perdue.</li>
+      <li>Toutes les trames sont parties à SF7, réglé par l'ADR sur la meilleure passerelle. C'est le cas le plus sévère : une passerelle fiable à SF7 l'est aussi à un SF plus élevé.</li>
+      <li>Critère, inchangé depuis le 08/10 : au moins <span data-draw="seuil" data-seuil="taux" class="dash-skeleton"></span> des trames reçues et une marge de SNR moyenne d'au moins <span data-draw="seuil" data-seuil="marge" class="dash-skeleton"></span> sur la limite de démodulation du SF.</li>
+      <li>Passerelles : e67 = 7276ff0039090e67, e6b = 7276ff0039090e6b, e70 = 7276ff0039090e70. La 7766554433221100, au 307 le 08/10, est hors ligne depuis le 20/11.</li>
+      <li>Le SC4 a changé d'emplacement depuis le 08/10 (Maupertuis, après les toilettes) ; le CG n'avait pas été mesuré.</li>
+      <li>Une photographie de 4 à 8 minutes par emplacement, pas une statistique sur la durée : un compteur en service émettra quelques fois par heure, jour et nuit.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  // Critère de fiabilité choisi par l'équipe le 08/10, et la classe « de justesse ».
+  window.CRITERE = {
+    tauxMin: 0.8,
+    margeMin: 5,
+    justesseTaux: 0.85,
+    justesseMarge: 6,
+    limiteSnr: { 7: -7.5, 8: -10, 9: -12.5, 10: -15, 11: -17.5, 12: -20 },
+  };
+
+  dash.calc('emissions', {
+    inputs: ['mesures'],
+    title: 'Trames émises par mesure',
+    description: "Pour chaque mesure, les trames émises, comptées par le compteur de trames du testeur (perdues comprises), et celles reçues par au moins une passerelle.",
+    fn: (mesures) => {
+      const horsMesure = new Set(['trajet', 'essai']);
+      const lignes = mesures.filter((m) => m.emplacement && !horsMesure.has(m.emplacement));
+      return Array.from(d3.group(lignes, (m) => m.emplacement), ([mesure, trames]) => {
+        const fcnt = trames.map((m) => +m.f_cnt);
+        const recues = new Set(trames.map((m) => m.trame_id)).size;
+        let emises = d3.max(fcnt) - d3.min(fcnt) + 1;
+        if (emises > 3 * recues) emises = recues; // compteur remis à zéro pendant la mesure
+        return {
+          mesure,
+          point: mesure === 'SC3b' ? 'SC3' : mesure,
+          fcnt_min: d3.min(fcnt),
+          fcnt_max: d3.max(fcnt),
+          emises: Math.max(emises, recues),
+          recues,
+          perdues: Math.max(emises, recues) - recues,
+        };
+      });
+    },
+  });
+
+  dash.calc('parPasserelle', {
+    inputs: ['mesures', 'emissions'],
+    title: 'Chaque passerelle à chaque emplacement',
+    description: "Trames reçues, RSSI et SNR moyens, marge de SNR sur la limite de démodulation du SF, et verdict selon le critère de fiabilité.",
+    fn: (mesures, emissions) => {
+      const noms = { '7276ff0039090e67': 'e67', '7276ff0039090e6b': 'e6b', '7276ff0039090e70': 'e70' };
+      const point = (emplacement) => (emplacement === 'SC3b' ? 'SC3' : emplacement);
+      const emises = d3.rollup(emissions, (v) => d3.sum(v, (e) => e.emises), (e) => e.point);
+      const lignes = [];
+      for (const p of ['SC1', 'SC2', 'SC3', 'SC4', 'CG']) {
+        if (!emises.has(p)) continue;
+        for (const [id, passerelle] of Object.entries(noms)) {
+          const recues = mesures.filter((m) => point(m.emplacement) === p && m.gateway_id === id);
+          const trames = new Set(recues.map((m) => m.trame_id)).size;
+          const avecSnr = recues.filter((m) => m.snr != null && m.snr !== '');
+          const avecRssi = recues.filter((m) => m.rssi != null && m.rssi !== '');
+          const marge = avecSnr.length ? d3.mean(avecSnr, (m) => +m.snr - CRITERE.limiteSnr[+m.sf]) : null;
+          const taux = trames / emises.get(p);
+          let statut = 'absent';
+          if (trames > 0) {
+            const fiable = taux >= CRITERE.tauxMin && marge != null && marge >= CRITERE.margeMin;
+            const justesse = taux < CRITERE.justesseTaux || marge < CRITERE.justesseMarge;
+            statut = fiable ? (justesse ? 'limite' : 'fiable') : 'insuffisant';
+          }
+          lignes.push({
+            point: p,
+            passerelle,
+            emises: emises.get(p),
+            recues: trames,
+            taux: Math.round(100 * taux),
+            rssi: avecRssi.length ? Math.round(d3.mean(avecRssi, (m) => +m.rssi)) : null,
+            snr: avecSnr.length ? Math.round(10 * d3.mean(avecSnr, (m) => +m.snr)) / 10 : null,
+            marge: marge == null ? null : Math.round(10 * marge) / 10,
+            statut,
+          });
+        }
+      }
+      return lignes;
+    },
+  });
+
+  dash.calc('parPoint', {
+    inputs: ['parPasserelle'],
+    title: 'Bilan par emplacement',
+    description: "Passerelles fiables à chaque emplacement, et combien il en reste si l'une tombe.",
+    fn: (parPasserelle) =>
+      Array.from(d3.group(parPasserelle, (r) => r.point), ([point, lignes]) => {
+        const fiables = lignes.filter((r) => r.statut === 'fiable' || r.statut === 'limite').map((r) => r.passerelle);
+        const ligne = {
+          point,
+          fiables: fiables.length,
+          passerelles: fiables.join(', '),
+          verdict: fiables.length >= 2 ? 'Validé' : fiables.length === 1 ? 'Une seule passerelle' : 'Non couvert',
+        };
+        for (const r of lignes) ligne['sans_' + r.passerelle] = fiables.filter((g) => g !== r.passerelle).length;
+        return ligne;
+      }),
+  });
+
+  dash.calc('isolees', {
+    inputs: ['parPasserelle'],
+    title: 'Chaque passerelle seule',
+    description: "Les emplacements que chaque passerelle couvrirait de façon fiable si elle était la seule.",
+    fn: (parPasserelle) =>
+      Array.from(d3.group(parPasserelle, (r) => r.passerelle), ([passerelle, lignes]) => {
+        const couverts = lignes.filter((r) => r.statut === 'fiable' || r.statut === 'limite').map((r) => r.point);
+        return { passerelle, couverts: couverts.length, points: lignes.length, liste: couverts.join(', ') };
+      }),
+  });
+
+  dash.calc('bilan', {
+    inputs: ['emissions', 'parPoint', 'isolees'],
+    title: 'Chiffres clés',
+    description: "Sous-compteurs validés, passerelle qui couvre le plus d'emplacements seule, trames perdues par toutes les passerelles.",
+    fn: (emissions, parPoint, isolees) => {
+      const sousCompteurs = parPoint.filter((p) => p.point.startsWith('SC'));
+      const meilleure = d3.greatest(isolees, (i) => i.couverts);
+      return [{
+        sc_valides: sousCompteurs.filter((p) => p.fiables >= 2).length,
+        sc_total: sousCompteurs.length,
+        meilleure: meilleure.passerelle,
+        meilleure_couverts: meilleure.couverts,
+        points_total: parPoint.length,
+        trames_emises: d3.sum(emissions, (e) => e.emises),
+        trames_perdues: d3.sum(emissions, (e) => e.perdues),
+      }];
+    },
+  });
+
+  dash.calc('chronoSC3', {
+    inputs: ['mesures'],
+    title: 'Trames du SC3, une par une',
+    description: "Pour chaque trame émise au SC3, l'heure et le SNR reçu par la e6b et par la e70 (vide si la passerelle l'a perdue).",
+    fn: (mesures) => {
+      const noms = { '7276ff0039090e6b': 'e6b', '7276ff0039090e70': 'e70' };
+      const trames = new Map();
+      for (const m of mesures) {
+        if (m.emplacement !== 'SC3' && m.emplacement !== 'SC3b') continue;
+        const cle = m.emplacement + '/' + m.f_cnt;
+        if (!trames.has(cle)) {
+          trames.set(cle, {
+            mesure: m.emplacement === 'SC3' ? 1 : 2,
+            heure: m.horodatage.slice(11, 19),
+            fcnt: +m.f_cnt,
+            e6b_recue: false, e6b_snr: null, e6b_rssi: null,
+            e70_recue: false, e70_snr: null, e70_rssi: null,
+          });
+        }
+        const g = noms[m.gateway_id];
+        if (!g) continue;
+        const t = trames.get(cle);
+        t[g + '_recue'] = true;
+        t[g + '_snr'] = m.snr == null || m.snr === '' ? null : +m.snr;
+        t[g + '_rssi'] = m.rssi == null || m.rssi === '' ? null : +m.rssi;
+      }
+      return [...trames.values()].sort((a, b) => a.mesure - b.mesure || a.fcnt - b.fcnt);
+    },
+  });
+
+  dash.calc('evolution', {
+    inputs: ['parPoint', 'campagne0810'],
+    title: 'Passerelles fiables, 08/10 et 27/11',
+    description: "Nombre de passerelles fiables à chaque emplacement lors des deux campagnes, avec le même critère.",
+    fn: (parPoint, campagne0810) => {
+      const avant = new Map();
+      for (const r of campagne0810) {
+        const taux = +r.trames_recues / +r.trames_emises;
+        const marge = r.snr_moyen_db == null || r.snr_moyen_db === '' ? null : +r.snr_moyen_db - CRITERE.limiteSnr[+r.sf];
+        const fiable = taux >= CRITERE.tauxMin && marge != null && marge >= CRITERE.margeMin;
+        avant.set(r.point, (avant.get(r.point) ?? 0) + (fiable ? 1 : 0));
+      }
+      return parPoint.map((p) => ({ point: p.point, avant: avant.has(p.point) ? avant.get(p.point) : null, apres: p.fiables }));
+    },
+  });
+</script>
+
+<script>
+  const fr = d3.formatLocale({ decimal: ',', thousands: '\u202f', grouping: [3], currency: ['', '\u00a0€'], minus: '-', percent: '\u202f%' });
+  const f0 = fr.format('d');
+  const f1 = fr.format('.1f');
+  const PASSERELLES = ['e67', 'e6b', 'e70'];
+  const LIEUX = { e67: 'local Eth, A04-A', e6b: 'salle 307', e70: 'toit' };
+  const FORMES = { e67: d3.symbolCircle, e6b: d3.symbolSquare, e70: d3.symbolDiamond };
+  const TAILLES = { e67: 95, e6b: 85, e70: 100 };
+  const STATUTS = {
+    fiable: { libelle: 'Fiable', signe: '✓' },
+    limite: { libelle: 'Fiable de justesse', signe: '!' },
+    insuffisant: { libelle: 'Insuffisant', signe: '✕' },
+    absent: { libelle: 'Ne reçoit pas', signe: '0' },
+  };
+  const couleur = (g) => dash.colors[PASSERELLES.indexOf(g)];
+
+  // Les pastilles de légende prennent la couleur de leur série.
+  for (const s of document.querySelectorAll('.scp-forme[data-serie]')) s.style.fill = dash.colors[+s.dataset.serie];
+
+  function pret(el, d) {
+    if (d.status === 'ok') { el.classList.remove('dash-skeleton'); return true; }
+    if (d.status === 'loading') { el.replaceChildren(); el.classList.add('dash-skeleton'); return false; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren(document.createTextNode(d.status === 'error' || d.status === 'missing' ? 'Données indisponibles' : ''));
+    return false;
+  }
+  function elt(tag, classe, texte) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte != null) e.textContent = texte;
+    return e;
+  }
+  function marque(e, source, champ, ou) {
+    e.dataset.source = source;
+    e.dataset.field = champ;
+    if (ou) e.dataset.where = ou;
+    return e;
+  }
+  function liste(mots) {
+    if (!mots.length) return 'aucun';
+    return mots.length === 1 ? mots[0] : mots.slice(0, -1).join(', ') + ' et ' + mots[mots.length - 1];
+  }
+  function bulleSur(conteneur) {
+    const b = elt('div', 'scp-bulle');
+    b.hidden = true;
+    b.setAttribute('role', 'status');
+    conteneur.append(b);
+    return {
+      montre(x, y, valeur, libelle) {
+        b.replaceChildren(elt('div', 'scp-bulle-val', valeur), elt('div', 'scp-bulle-lib', libelle));
+        b.hidden = false;
+        const w = b.offsetWidth, h = b.offsetHeight, W = conteneur.clientWidth;
+        let left = x + 14;
+        if (left + w > W) left = Math.max(0, x - 14 - w);
+        b.style.left = left + 'px';
+        b.style.top = Math.max(0, y - h - 8) + 'px';
+      },
+      cache() { b.hidden = true; },
+    };
+  }
+
+  dash.draw('seuil', (el) => {
+    const c = CRITERE;
+    const textes = {
+      taux: f0(100 * c.tauxMin) + '\u202f%',
+      marge: f0(c.margeMin) + '\u00a0dB',
+      justesseTaux: f0(100 * c.justesseTaux) + '\u202f%',
+      justesseMarge: f0(c.justesseMarge) + '\u00a0dB',
+      limite7: f1(c.limiteSnr[7]) + '\u00a0dB',
+    };
+    el.classList.remove('dash-skeleton');
+    el.textContent = textes[el.dataset.seuil] ?? '';
+  });
+
+  dash.draw('valides', (el) => {
+    const d = dash.data('parPoint');
+    if (!pret(el, d)) return;
+    el.textContent = liste(d.data.filter((p) => p.fiables >= 2).map((p) => p.point));
+  });
+
+  dash.draw('fragiles', (el) => {
+    const d = dash.data('parPoint');
+    if (!pret(el, d)) return;
+    el.textContent = liste(d.data.filter((p) => p.fiables < 2).map((p) => p.point));
+  });
+
+  dash.draw('kpi', (el) => {
+    const d = dash.data('bilan');
+    if (!pret(el, d)) return;
+    const v = d.data[0]?.[el.dataset.champ];
+    el.textContent = typeof v === 'number' ? f0(v) : v ?? '';
+  });
+
+  dash.draw('cellule', (td) => {
+    const d = dash.data('parPasserelle');
+    if (!pret(td, d)) return;
+    const r = d.data.find((l) => l.point === td.dataset.point && l.passerelle === td.dataset.passerelle);
+    if (!r) { td.replaceChildren(); return; }
+    const ou = 'point=' + r.point + '&passerelle=' + r.passerelle;
+    const s = STATUTS[r.statut];
+    const cellule = elt('div', 'scp-cell');
+    cellule.dataset.statut = r.statut;
+    const badge = elt('span', 'scp-badge', s.signe);
+    badge.dataset.statut = r.statut;
+    badge.setAttribute('aria-hidden', 'true');
+    const l1 = elt('p', 'scp-cell-statut');
+    l1.append(badge, marque(elt('span', null, s.libelle), 'parPasserelle', 'statut', ou));
+    const l2 = elt('p', 'scp-cell-val');
+    l2.append(marque(elt('span', null, f0(r.recues)), 'parPasserelle', 'recues', ou), '/', marque(elt('span', null, f0(r.emises)), 'parPasserelle', 'emises', ou), ' trames');
+    if (r.recues > 0) l2.append(' (', marque(elt('span', null, f0(r.taux)), 'parPasserelle', 'taux', ou), '\u202f%)');
+    cellule.append(l1, l2);
+    if (r.marge != null) {
+      const l3 = elt('p', 'scp-cell-val');
+      l3.append('marge ', marque(elt('span', null, f1(r.marge)), 'parPasserelle', 'marge', ou), '\u00a0dB');
+      cellule.append(l3);
+    }
+    td.replaceChildren(cellule);
+  });
+
+  dash.draw('bilan-point', (td) => {
+    const d = dash.data('parPoint');
+    if (!pret(td, d)) return;
+    const r = d.data.find((l) => l.point === td.dataset.point);
+    if (!r) { td.replaceChildren(); return; }
+    const ou = 'point=' + r.point;
+    const statut = r.fiables >= 2 ? 'fiable' : r.fiables === 1 ? 'limite' : 'insuffisant';
+    const cellule = elt('div', 'scp-cell');
+    const badge = elt('span', 'scp-badge', STATUTS[statut].signe);
+    badge.dataset.statut = statut;
+    badge.setAttribute('aria-hidden', 'true');
+    const l1 = elt('p', 'scp-cell-statut');
+    l1.append(badge, marque(elt('span', null, r.verdict), 'parPoint', 'verdict', ou));
+    const l2 = elt('p', 'scp-cell-val');
+    if (r.fiables >= 2) {
+      l2.append('reste couvert : ', marque(elt('span', null, r.passerelles), 'parPoint', 'passerelles', ou));
+    } else if (r.fiables === 1) {
+      l2.append('perdu si la ', marque(elt('span', null, r.passerelles), 'parPoint', 'passerelles', ou), ' tombe');
+    } else {
+      l2.append('aucune passerelle fiable');
+    }
+    cellule.append(l1, l2);
+    td.replaceChildren(cellule);
+  });
+
+  dash.draw('isolee', (td) => {
+    const d = dash.data('isolees');
+    if (!pret(td, d)) return;
+    const r = d.data.find((l) => l.passerelle === td.dataset.passerelle);
+    if (!r) { td.replaceChildren(); return; }
+    const ou = 'passerelle=' + r.passerelle;
+    const l1 = elt('p', 'scp-iso');
+    l1.append(marque(elt('span', null, f0(r.couverts)), 'isolees', 'couverts', ou), ' sur ', marque(elt('span', null, f0(r.points)), 'isolees', 'points', ou));
+    const l2 = elt('p', 'scp-cell-val');
+    l2.append(marque(elt('span', null, r.liste || 'aucun'), 'isolees', 'liste', ou));
+    td.replaceChildren(l1, l2);
+  });
+
+  dash.draw('nuage', (el) => {
+    const d = dash.data('parPasserelle');
+    if (!pret(el, d)) return;
+    const lignes = d.data.filter((r) => r.recues > 0 && r.marge != null);
+    const W = Math.max(280, el.clientWidth);
+    const H = Math.round(Math.min(440, Math.max(300, W * 0.48)));
+    const m = { haut: 34, droite: 16, bas: 46, gauche: 52 };
+    const ymax = Math.max(20, Math.ceil((d3.max(lignes, (r) => r.marge) + 2) / 5) * 5);
+    const x = d3.scaleLinear([0, 100], [m.gauche, W - m.droite]);
+    const y = d3.scaleLinear([0, ymax], [H - m.bas, m.haut]);
+    const seuilX = 100 * CRITERE.tauxMin, seuilY = CRITERE.margeMin;
+    const dansZone = lignes.filter((r) => r.statut === 'fiable' || r.statut === 'limite').length;
+
+    const svg = d3.create('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img')
+      .attr('aria-label', `Taux de trames reçues et marge de SNR de ${lignes.length} couples passerelle et compteur ; ${dansZone} sont dans la zone fiable.`);
+    el.replaceChildren(svg.node());
+
+    svg.append('rect').attr('class', 'scp-zone')
+      .attr('x', x(seuilX)).attr('y', y(ymax)).attr('width', x(100) - x(seuilX)).attr('height', y(seuilY) - y(ymax));
+    const yt = d3.range(0, ymax + 1, 5);
+    svg.append('g').selectAll('line').data(yt.filter((v) => v > 0)).join('line').attr('class', 'scp-grille')
+      .attr('x1', m.gauche).attr('x2', W - m.droite).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
+    svg.append('line').attr('class', 'scp-axe').attr('x1', m.gauche).attr('x2', W - m.droite).attr('y1', y(0)).attr('y2', y(0));
+    svg.append('g').selectAll('text').data(yt).join('text').attr('class', 'scp-tick')
+      .attr('x', m.gauche - 8).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => f0(v) + '\u00a0dB');
+    const xt = [0, 20, 40, 60, 80, 100];
+    svg.append('g').selectAll('text').data(xt).join('text').attr('class', 'scp-tick')
+      .attr('x', (v) => x(v)).attr('y', y(0) + 18).attr('text-anchor', (v, i) => (i === 0 ? 'start' : i === xt.length - 1 ? 'end' : 'middle')).text((v) => f0(v) + '\u202f%');
+    svg.append('text').attr('x', m.gauche - 8).attr('y', 12).attr('text-anchor', 'start').text('Marge de SNR moyenne');
+    svg.append('text').attr('x', W - m.droite).attr('y', H - 6).attr('text-anchor', 'end').text('Trames reçues sur trames émises');
+
+    svg.append('line').attr('class', 'scp-seuil').attr('x1', x(seuilX)).attr('x2', x(seuilX)).attr('y1', y(0)).attr('y2', y(ymax));
+    svg.append('line').attr('class', 'scp-seuil').attr('x1', x(0)).attr('x2', x(100)).attr('y1', y(seuilY)).attr('y2', y(seuilY));
+    svg.append('text').attr('class', 'scp-annotation').attr('x', x(seuilX) + 8).attr('y', y(ymax) + 16).text('Zone fiable');
+    svg.append('text').attr('x', x(seuilX) - 6).attr('y', y(ymax) + 16).attr('text-anchor', 'end').text('seuil ' + f0(seuilX) + '\u202f%');
+    svg.append('text').attr('x', x(0) + 6).attr('y', y(seuilY) - 6).text('seuil ' + f0(seuilY) + '\u00a0dB');
+
+    const px = (r) => x(r.taux), py = (r) => y(r.marge);
+    svg.append('g').selectAll('path').data(lignes).join('path').attr('class', 'scp-point')
+      .attr('transform', (r) => `translate(${px(r)},${py(r)})`)
+      .attr('d', (r) => d3.symbol(FORMES[r.passerelle], TAILLES[r.passerelle])())
+      .style('fill', (r) => couleur(r.passerelle));
+
+    // Étiquettes : la première position libre autour du point, mesurée sur le texte affiché.
+    const obstacles = lignes.map((r) => ({ x: px(r) - 7, y: py(r) - 7, w: 14, h: 14 }));
+    svg.selectAll('text').each(function () { const b = this.getBBox(); obstacles.push({ x: b.x, y: b.y, w: b.width, h: b.height }); });
+    const chevauche = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const essais = [[10, 4, 'start'], [-10, 4, 'end'], [0, -11, 'middle'], [0, 19, 'middle'], [9, -9, 'start'], [-9, -9, 'end'], [9, 16, 'start'], [-9, 16, 'end'], [0, -24, 'middle'], [0, 32, 'middle']];
+    const groupe = svg.append('g');
+    const ordre = lignes.map((r, i) => i).sort((a, b) => lignes[b].taux - lignes[a].taux || lignes[b].marge - lignes[a].marge);
+    for (const i of ordre) {
+      const r = lignes[i];
+      const t = groupe.append('text').attr('class', 'scp-etiquette').text(r.point);
+      let place = false;
+      for (const [dx, dy, ancre] of essais) {
+        t.attr('x', px(r) + dx).attr('y', py(r) + dy).attr('text-anchor', ancre);
+        const bb = t.node().getBBox();
+        const b = { x: bb.x - 1, y: bb.y - 1, w: bb.width + 2, h: bb.height + 2 };
+        const dedans = b.x >= 0 && b.x + b.w <= W && b.y >= m.haut - 14 && b.y + b.h <= y(0) - 2;
+        if (dedans && !obstacles.some((o) => chevauche(b, o))) { obstacles.push(b); place = true; break; }
+      }
+      // Sans place libre, pas d'étiquette : l'info-bulle et le tableau gardent la valeur.
+      if (!place) t.remove();
+    }
+
+    const bulle = bulleSur(el);
+    svg.append('g').selectAll('circle').data(lignes).join('circle').attr('class', 'scp-cible')
+      .attr('cx', px).attr('cy', py).attr('r', 13).attr('tabindex', 0)
+      .attr('aria-label', (r) => `${r.point}, ${r.passerelle} : ${r.recues} trame${r.recues > 1 ? 's' : ''} sur ${r.emises}, marge ${f1(r.marge)} dB, ${STATUTS[r.statut].libelle}`)
+      .on('pointerenter focus', (ev, r) => bulle.montre(px(r), py(r),
+        `${f0(r.recues)} trames sur ${f0(r.emises)} (${f0(r.taux)}\u202f%) · marge ${f1(r.marge)}\u00a0dB`,
+        `${r.point} · ${r.passerelle} (${LIEUX[r.passerelle]}) · ${STATUTS[r.statut].libelle.toLowerCase()}`))
+      .on('pointerleave blur', () => bulle.cache());
+  });
+
+  dash.draw('chrono', (el) => {
+    const d = dash.data('chronoSC3');
+    if (!pret(el, d)) return;
+    const secondes = (h) => { const [hh, mm, ss] = h.split(':').map(Number); return hh * 3600 + mm * 60 + ss; };
+    const heure = (s) => `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
+    const series = ['e6b', 'e70'];
+    const lignes = d.data.map((r) => ({ ...r, t: secondes(r.heure) }));
+    const snrs = lignes.flatMap((r) => series.map((g) => r[g + '_snr'])).filter((v) => v != null);
+    const ymin = Math.min(-10, Math.floor((d3.min(snrs) - 1) / 5) * 5);
+    const ymax = Math.max(15, Math.ceil((d3.max(snrs) + 1) / 5) * 5);
+    const conteneur = elt('div', 'scp-panneaux');
+    el.replaceChildren(conteneur);
+    const bulle = bulleSur(el);
+    const mesures = d3.groups(lignes, (r) => r.mesure);
+    const largeur = el.clientWidth;
+    const Wp = largeur >= 760 ? (largeur - 16) / 2 : largeur;
+    const H = 314;
+    const m = { haut: 62, droite: 14, bas: 74, gauche: 46 };
+    const basTrace = H - m.bas;
+    const rangPerdues = basTrace + 22;
+    const axe = basTrace + 40;
+
+    for (const [n, trames] of mesures) {
+      const t0 = d3.min(trames, (r) => r.t), t1 = d3.max(trames, (r) => r.t);
+      const x = d3.scaleLinear([t0 - 12, t1 + 12], [m.gauche, Wp - m.droite]);
+      const y = d3.scaleLinear([ymin, ymax], [basTrace, m.haut]);
+      const svg = d3.create('svg').attr('width', Wp).attr('height', H).attr('viewBox', `0 0 ${Wp} ${H}`).attr('role', 'img');
+      const pertes = series.map((g) => trames.filter((r) => !r[g + '_recue']).length);
+      svg.attr('aria-label', `Mesure ${n} au SC3 : ${trames.length} trames ; e6b en perd ${pertes[0]}, e70 en perd ${pertes[1]}.`);
+      conteneur.append(svg.node());
+
+      svg.append('text').attr('class', 'scp-titre-panneau').attr('x', 0).attr('y', 14)
+        .text(`Mesure ${n}, de ${heure(t0)} à ${heure(t1)}`);
+
+      // Séries de trames perdues de suite (deux ou plus) : bande et légende.
+      for (const g of series) {
+        let serie = [];
+        const fin = () => {
+          if (serie.length >= 2) {
+            const a = x(serie[0].t) - 8, b = x(serie[serie.length - 1].t) + 8;
+            svg.append('rect').attr('class', 'scp-panne').attr('x', a).attr('y', m.haut).attr('width', b - a).attr('height', rangPerdues + 10 - m.haut);
+            const note = svg.append('text').attr('class', 'scp-annotation').attr('y', 34).attr('text-anchor', 'middle')
+              .text(`${g} : ${serie.length} perdues de suite`);
+            const w = note.node().getComputedTextLength() || 140;
+            note.attr('x', Math.min(Math.max((a + b) / 2, m.gauche + w / 2), Wp - w / 2));
+          }
+          serie = [];
+        };
+        for (const r of trames) { if (!r[g + '_recue']) serie.push(r); else fin(); }
+        fin();
+      }
+
+      const yt = d3.range(Math.ceil(ymin / 5) * 5, ymax + 1, 5);
+      svg.append('g').selectAll('line').data(yt).join('line').attr('class', 'scp-grille')
+        .attr('x1', m.gauche).attr('x2', Wp - m.droite).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
+      svg.append('g').selectAll('text').data(yt).join('text')
+        .attr('x', m.gauche - 8).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => f0(v));
+      svg.append('text').attr('x', m.gauche - 8).attr('y', m.haut - 8).attr('text-anchor', 'start').text('SNR (dB)');
+      svg.append('line').attr('class', 'scp-seuil').attr('x1', m.gauche).attr('x2', Wp - m.droite)
+        .attr('y1', y(CRITERE.limiteSnr[7])).attr('y2', y(CRITERE.limiteSnr[7]));
+      svg.append('text').attr('x', Wp - m.droite).attr('y', y(CRITERE.limiteSnr[7]) + 14).attr('text-anchor', 'end')
+        .text(`limite SF7 (${f1(CRITERE.limiteSnr[7])} dB)`);
+      svg.append('text').attr('x', m.gauche - 8).attr('y', rangPerdues).attr('dy', '0.32em').attr('text-anchor', 'end').text('perdue');
+      svg.append('line').attr('class', 'scp-axe').attr('x1', m.gauche).attr('x2', Wp - m.droite).attr('y1', axe).attr('y2', axe);
+      const minutes = d3.range(Math.ceil((t0 - 12) / 60) * 60, t1 + 12, 60);
+      svg.append('g').selectAll('text').data(minutes).join('text')
+        .attr('x', (v) => x(v)).attr('y', axe + 18).attr('text-anchor', 'middle').text(heure);
+      svg.append('g').selectAll('line').data(minutes).join('line').attr('class', 'scp-axe')
+        .attr('x1', (v) => x(v)).attr('x2', (v) => x(v)).attr('y1', axe).attr('y2', axe + 4);
+
+      const avecPerte = series.filter((g) => trames.some((r) => !r[g + '_recue']));
+      for (const g of series) {
+        const recues = trames.filter((r) => r[g + '_recue'] && r[g + '_snr'] != null);
+        // Trait seulement entre deux trames consécutives reçues.
+        const segments = [];
+        for (let i = 1; i < trames.length; i++) {
+          const a = trames[i - 1], b = trames[i];
+          if (b.fcnt === a.fcnt + 1 && a[g + '_snr'] != null && b[g + '_snr'] != null && b.t - a.t <= 20) segments.push([a, b]);
+        }
+        svg.append('g').selectAll('line').data(segments).join('line').attr('class', 'scp-trait')
+          .attr('x1', ([a]) => x(a.t)).attr('y1', ([a]) => y(a[g + '_snr'])).attr('x2', ([, b]) => x(b.t)).attr('y2', ([, b]) => y(b[g + '_snr']))
+          .style('stroke', couleur(g));
+        svg.append('g').selectAll('path').data(recues).join('path').attr('class', 'scp-point')
+          .attr('transform', (r) => `translate(${x(r.t)},${y(r[g + '_snr'])})`)
+          .attr('d', d3.symbol(FORMES[g], TAILLES[g] * 0.75)())
+          .style('fill', couleur(g));
+        const decalage = avecPerte.length > 1 ? (avecPerte.indexOf(g) === 0 ? -6 : 6) : 0;
+        svg.append('g').selectAll('path').data(trames.filter((r) => !r[g + '_recue'])).join('path').attr('class', 'scp-perdue')
+          .attr('transform', (r) => `translate(${x(r.t)},${rangPerdues + decalage})`)
+          .attr('d', 'M-4.5,-4.5L4.5,4.5M4.5,-4.5L-4.5,4.5')
+          .style('stroke', couleur(g));
+      }
+
+      const texteSerie = (r, g) => (r[g + '_recue'] ? `${g} : SNR ${f1(r[g + '_snr'])} dB, RSSI ${f0(r[g + '_rssi'])} dBm` : `${g} : perdue`);
+      svg.append('g').selectAll('rect').data(trames).join('rect').attr('class', 'scp-cible')
+        .attr('x', (r) => x(r.t) - 7).attr('width', 14).attr('y', m.haut).attr('height', rangPerdues + 12 - m.haut).attr('tabindex', 0)
+        .attr('aria-label', (r) => `Trame ${r.fcnt} à ${r.heure} ; ${series.map((g) => texteSerie(r, g)).join(' ; ')}`)
+        .on('pointerenter focus', function (ev, r) {
+          const box = this.ownerSVGElement.getBoundingClientRect(), base = el.getBoundingClientRect();
+          bulle.montre(box.left - base.left + x(r.t), box.top - base.top + m.haut + 30,
+            series.map((g) => texteSerie(r, g)).join(' · '), `Trame ${r.fcnt} à ${r.heure}`);
+        })
+        .on('pointerleave blur', () => bulle.cache());
+    }
+  });
+
+  dash.draw('evolution', (el) => {
+    const d = dash.data('evolution');
+    if (!pret(el, d)) return;
+    const EXPLICATIONS = {
+      SC1: 'la e70 sur le toit et la e6b le reçoivent désormais',
+      SC2: 'la e67, au A04-A, le reçoit très bien',
+      SC3: 'la e67 ne le reçoit plus et la e70 perd des trames',
+      SC4: 'mesuré au nouvel emplacement de Maupertuis',
+      CG: 'pas mesuré le 08/10',
+    };
+    const LIEUX_PT = { SC1: 'Annexe NE', SC2: 'Ve et toilettes', SC3: 'S4', SC4: 'Maupertuis', CG: 'Compteur général' };
+    const max = Math.max(3, d3.max(d.data, (r) => Math.max(r.avant ?? 0, r.apres)));
+    const grille = elt('div', 'scp-evo');
+    el.replaceChildren(grille);
+    const ns = 'http://www.w3.org/2000/svg';
+    const axeSvg = document.createElementNS(ns, 'svg');
+    axeSvg.setAttribute('class', 'scp-evo-axe');
+    axeSvg.setAttribute('height', '26');
+    grille.append(elt('div'), axeSvg, elt('div', 'scp-evo-vide'));
+    const pistes = [];
+    for (const r of d.data) {
+      const lib = elt('div', 'scp-evo-lib');
+      lib.append(elt('span', 'scp-pt', r.point), elt('span', 'scp-pt-lieu', LIEUX_PT[r.point] ?? ''));
+      const piste = document.createElementNS(ns, 'svg');
+      piste.setAttribute('class', 'scp-evo-piste');
+      piste.setAttribute('height', '38');
+      const verbe = r.avant == null ? 'Nouveau' : r.apres > r.avant ? 'Gagné' : r.apres < r.avant ? 'Perdu' : 'Inchangé';
+      piste.setAttribute('role', 'img');
+      piste.setAttribute('aria-label', `${r.point} : ${r.avant == null ? 'non mesuré le 08/10' : r.avant + ' passerelle(s) fiable(s) le 08/10'}, ${r.apres} le 27/11`);
+      const note = elt('p', 'scp-evo-note');
+      note.append(elt('b', null, verbe), ' : ' + (EXPLICATIONS[r.point] ?? ''));
+      grille.append(lib, piste, note);
+      pistes.push([piste, r]);
+    }
+    const W = axeSvg.getBoundingClientRect().width || 240;
+    const x = d3.scaleLinear([0, max], [12, W - 12]);
+    const seuil = 2;
+    const a = d3.select(axeSvg);
+    a.selectAll('text').data(d3.range(0, max + 1)).join('text').attr('class', 'scp-tick')
+      .attr('x', (v) => x(v)).attr('y', 14).attr('text-anchor', 'middle').text((v) => f0(v));
+    for (const [piste, r] of pistes) {
+      const s = d3.select(piste);
+      const cy = 19;
+      s.selectAll('line.scp-grille').data(d3.range(0, max + 1)).join('line').attr('class', 'scp-grille')
+        .attr('x1', (v) => x(v)).attr('x2', (v) => x(v)).attr('y1', 0).attr('y2', 38);
+      s.append('line').attr('class', 'scp-seuil').attr('x1', x(seuil)).attr('x2', x(seuil)).attr('y1', 0).attr('y2', 38);
+      if (r.avant != null && r.avant !== r.apres) {
+        const sens = r.apres > r.avant ? 1 : -1;
+        const x0 = x(r.avant) + sens * 9, x1 = x(r.apres) - sens * 11;
+        s.append('line').attr('class', 'scp-evo-lien').attr('x1', x0).attr('x2', x1).attr('y1', cy).attr('y2', cy);
+        s.append('path').attr('class', 'scp-evo-fleche')
+          .attr('d', `M${x1 + sens * 5},${cy}L${x1 - sens * 2},${cy - 5}L${x1 - sens * 2},${cy + 5}Z`);
+      }
+      if (r.avant != null) s.append('circle').attr('class', 'scp-evo-avant').attr('cx', x(r.avant)).attr('cy', cy).attr('r', r.avant === r.apres ? 9 : 6);
+      s.append('circle').attr('class', 'scp-evo-apres').attr('cx', x(r.apres)).attr('cy', cy).attr('r', 6);
+    }
+  });
+</script>

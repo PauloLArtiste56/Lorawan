@@ -55,6 +55,7 @@ Le compteur général (EDBR) reste le point bloquant. Détail dans
 | [`docs/Etat-de-l-art-sommaire.docx`](docs/Etat-de-l-art-sommaire.docx) | Le même en Word, 3 pages, à envoyer aux encadrants |
 | [`docs/etat-de-l-art.md`](docs/etat-de-l-art.md) | **État de l'art** : comptage, transmission, propagation, détection de fuites — avec références |
 | [`docs/Etat-de-l-art.docx`](docs/Etat-de-l-art.docx) | La version condensée en Word sur 4 pages, pour le dossier |
+| [`docs/sous-compteurs-2026-11-27.md`](docs/sous-compteurs-2026-11-27.md) | **Campagne du 27/11 aux sous-compteurs**, passerelle par passerelle, avec les graphiques pour les encadrants |
 | [`docs/materiel.md`](docs/materiel.md) | **Références matériel** : compteurs à impulsion, nœuds LoRaWAN, chiffrage, checklist fournisseur |
 | [`docs/lorawan-payload.md`](docs/lorawan-payload.md) | Spécification du payload applicatif |
 | [`docs/decisions.md`](docs/decisions.md) | Décisions prises et décisions ouvertes |
