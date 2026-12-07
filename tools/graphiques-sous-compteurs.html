@@ -41,7 +41,8 @@
   .scp-matrice { width: 100%; min-width: 40rem; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
   .scp-matrice th, .scp-matrice td { text-align: left; vertical-align: top; padding: 0; font-weight: 400; }
   .scp-matrice thead th { padding: 0 10px 2px; font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); }
-  .scp-matrice thead th:first-child { width: 8.5rem; }
+  .scp-matrice thead th:first-child { width: 7.5rem; }
+  .scp-matrice thead th:last-child { width: 9.5rem; }
   .scp-gw { display: flex; align-items: center; gap: 6px; color: var(--color-fg); font-size: var(--cds-font-size-body, 14px); font-weight: var(--cds-font-weight-medium, 600); }
   .scp-gw-lieu { display: block; }
   .scp-matrice tbody th, .scp-matrice tfoot th { padding: 10px 10px 10px 0; }
@@ -55,6 +56,7 @@
   .scp-cell[data-statut="absent"] { background: color-mix(in srgb, var(--color-fg) 4%, transparent); }
   .scp-cell-statut { display: flex; align-items: center; gap: 6px; font-weight: var(--cds-font-weight-medium, 600); }
   .scp-cell-val { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .scp-plage { white-space: nowrap; }
   .scp-matrice tfoot th { font-size: var(--cds-font-size-caption, 12px); color: var(--color-fg-muted); }
   .scp-matrice tfoot td { padding: 6px 10px 0; border-top: 1px solid var(--color-border-line); }
   .scp-iso { font-weight: var(--cds-font-weight-medium, 600); }
@@ -104,7 +106,7 @@
     <p class="scp-sur">ECAM · PRI LoRaWAN · étude de propagation (livrable T3) · campagne du 27/11/2026</p>
     <h1 class="scp-titre">Couverture radio des emplacements de compteurs, passerelle par passerelle</h1>
     <p class="scp-chapo"><b data-draw="valides" data-source="parPoint" class="dash-skeleton"></b> ont au moins deux passerelles fiables ; <b data-draw="fragiles" data-source="parPoint" class="dash-skeleton"></b> ne tiennent qu'à une seule.</p>
-    <p class="scp-contexte">Le testeur NETW'O a été posé à l'emplacement exact de chaque futur sous-compteur (SC1 à SC4) et du compteur général (CG). Trois passerelles étaient en service : e67 au local Eth (A04-A), e6b en salle 307 et e70 sur le toit. Chaque passerelle est étudiée isolément : ce qu'elle reçoit, et ce qui se passe si elle tombe.</p>
+    <p class="scp-contexte">Le testeur NETW'O a été posé à l'emplacement exact de chaque futur sous-compteur (SC1 à SC4) et du compteur général (CG). Trois passerelles étaient en service : e67 en A04-A (petite salle derrière le bar), e6b en salle 307 au S3 et e70 sur le toit de l'auditorium Jean Robieux. Chaque passerelle est étudiée isolément : ce qu'elle reçoit, et ce qui se passe si elle tombe.</p>
   </header>
 
   <section class="scp-kpis" id="chiffres-cles" aria-label="Chiffres clés">
@@ -127,7 +129,7 @@
 
   <section class="scp-carte" id="matrice">
     <h2>Ce que chaque passerelle reçoit, compteur par compteur</h2>
-    <p class="scp-sous">Une passerelle est fiable pour un compteur si elle reçoit au moins <span data-draw="seuil" data-seuil="taux" class="dash-skeleton"></span> des trames émises, avec une marge de SNR d'au moins <span data-draw="seuil" data-seuil="marge" class="dash-skeleton"></span> sur la limite de démodulation. Un compteur est validé avec au moins deux passerelles fiables : il reste couvert si l'une tombe.</p>
+    <p class="scp-sous">Une passerelle est fiable pour un compteur si elle reçoit au moins <span data-draw="seuil" data-seuil="taux" class="dash-skeleton"></span> des trames émises, avec une marge de SNR d'au moins <span data-draw="seuil" data-seuil="marge" class="dash-skeleton"></span> sur la limite de démodulation. Un compteur est validé avec au moins deux passerelles fiables : il reste couvert si l'une tombe. Dans chaque case : trames reçues sur émises, RSSI moyen avec le plus faible et le plus fort entre parenthèses, SNR moyen et marge.</p>
     <div class="scp-legende" aria-label="Légende">
       <span><span class="scp-badge" data-statut="fiable" aria-hidden="true">✓</span>Fiable</span>
       <span><span class="scp-badge" data-statut="limite" aria-hidden="true">!</span><span>Fiable de justesse (moins de <span data-draw="seuil" data-seuil="justesseTaux" class="dash-skeleton"></span> des trames ou moins de <span data-draw="seuil" data-seuil="justesseMarge" class="dash-skeleton"></span> de marge)</span></span>
@@ -139,9 +141,9 @@
         <thead>
           <tr>
             <th scope="col">Compteur</th>
-            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="0" viewBox="-6 -6 12 12" aria-hidden="true"><circle r="5"></circle></svg>e67</span><span class="scp-gw-lieu">local Eth, A04-A</span></th>
-            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b</span><span class="scp-gw-lieu">salle 307</span></th>
-            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70</span><span class="scp-gw-lieu">toit</span></th>
+            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="0" viewBox="-6 -6 12 12" aria-hidden="true"><circle r="5"></circle></svg>e67</span><span class="scp-gw-lieu">A04-A, derrière le bar</span></th>
+            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b</span><span class="scp-gw-lieu">salle 307, au S3</span></th>
+            <th scope="col"><span class="scp-gw"><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70</span><span class="scp-gw-lieu">toit de l'auditorium Jean Robieux</span></th>
             <th scope="col"><span class="scp-gw">Bilan</span><span class="scp-gw-lieu">si une passerelle tombe</span></th>
           </tr>
         </thead>
@@ -199,9 +201,9 @@
     <h2>Pourquoi une passerelle est fiable ou non</h2>
     <p class="scp-sous">Chaque point est une passerelle à l'emplacement d'un compteur. Pour être fiable, il doit se trouver dans la zone verte : assez de trames reçues (axe horizontal) et assez de marge de SNR au-dessus de la limite de démodulation à SF7, soit <span data-draw="seuil" data-seuil="limite7" class="dash-skeleton"></span> (axe vertical). Les passerelles qui ne reçoivent rien n'y figurent pas.</p>
     <div class="scp-legende" aria-label="Légende">
-      <span><svg class="scp-forme" data-serie="0" viewBox="-6 -6 12 12" aria-hidden="true"><circle r="5"></circle></svg>e67 · local Eth, A04-A</span>
-      <span><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b · salle 307</span>
-      <span><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70 · toit</span>
+      <span><svg class="scp-forme" data-serie="0" viewBox="-6 -6 12 12" aria-hidden="true"><circle r="5"></circle></svg>e67 · A04-A, derrière le bar</span>
+      <span><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b · salle 307, au S3</span>
+      <span><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70 · toit de l'auditorium Jean Robieux</span>
     </div>
     <div class="scp-graphe" data-draw="nuage" data-source="parPasserelle"></div>
   </section>
@@ -210,8 +212,8 @@
     <h2>Au SC3, la e70 perd ses trames par séries</h2>
     <p class="scp-sous">SNR de chaque trame lors des deux mesures au SC3. Juste avant et juste après chaque série de pertes, la e70 reçoit avec une marge confortable : ce n'est pas une question de portée. La e6b, elle, reçoit toutes les trames.</p>
     <div class="scp-legende" aria-label="Légende">
-      <span><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b · salle 307</span>
-      <span><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70 · toit</span>
+      <span><svg class="scp-forme" data-serie="1" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9"></rect></svg>e6b · salle 307, au S3</span>
+      <span><svg class="scp-forme" data-serie="2" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6L6,0L0,6L-6,0Z"></path></svg>e70 · toit de l'auditorium Jean Robieux</span>
       <span><svg class="scp-forme" viewBox="-6 -6 12 12" aria-hidden="true"><path class="scp-forme-croix" d="M-4,-4L4,4M4,-4L-4,4"></path></svg>trame perdue</span>
       <span><svg class="scp-forme" viewBox="-6 -6 12 12" aria-hidden="true"><path class="scp-forme-seuil" d="M-6,0H6"></path></svg>limite de démodulation à SF7</span>
     </div>
@@ -312,6 +314,8 @@
             recues: trames,
             taux: Math.round(100 * taux),
             rssi: avecRssi.length ? Math.round(d3.mean(avecRssi, (m) => +m.rssi)) : null,
+            rssi_min: avecRssi.length ? d3.min(avecRssi, (m) => +m.rssi) : null,
+            rssi_max: avecRssi.length ? d3.max(avecRssi, (m) => +m.rssi) : null,
             snr: avecSnr.length ? Math.round(10 * d3.mean(avecSnr, (m) => +m.snr)) / 10 : null,
             marge: marge == null ? null : Math.round(10 * marge) / 10,
             statut,
@@ -422,7 +426,7 @@
   const f0 = fr.format('d');
   const f1 = fr.format('.1f');
   const PASSERELLES = ['e67', 'e6b', 'e70'];
-  const LIEUX = { e67: 'local Eth, A04-A', e6b: 'salle 307', e70: 'toit' };
+  const LIEUX = { e67: 'A04-A, derrière le bar', e6b: 'salle 307, au S3', e70: "toit de l'auditorium Jean Robieux" };
   const FORMES = { e67: d3.symbolCircle, e6b: d3.symbolSquare, e70: d3.symbolDiamond };
   const TAILLES = { e67: 95, e6b: 85, e70: 100 };
   const STATUTS = {
@@ -528,10 +532,23 @@
     l2.append(marque(elt('span', null, f0(r.recues)), 'parPasserelle', 'recues', ou), '/', marque(elt('span', null, f0(r.emises)), 'parPasserelle', 'emises', ou), ' trames');
     if (r.recues > 0) l2.append(' (', marque(elt('span', null, f0(r.taux)), 'parPasserelle', 'taux', ou), '\u202f%)');
     cellule.append(l1, l2);
-    if (r.marge != null) {
+    if (r.rssi != null) {
       const l3 = elt('p', 'scp-cell-val');
-      l3.append('marge ', marque(elt('span', null, f1(r.marge)), 'parPasserelle', 'marge', ou), '\u00a0dB');
+      l3.append('RSSI ', marque(elt('span', null, f0(r.rssi)), 'parPasserelle', 'rssi', ou), '\u00a0dBm');
+      if (r.rssi_min !== r.rssi_max) {
+        // Espaces insécables : la plage passe à la ligne d'un seul bloc
+        const plage = elt('span', 'scp-plage');
+        plage.append('(', marque(elt('span', null, f0(r.rssi_min)), 'parPasserelle', 'rssi_min', ou), '\u00a0à\u00a0',
+          marque(elt('span', null, f0(r.rssi_max)), 'parPasserelle', 'rssi_max', ou), ')');
+        l3.append(' ', plage);
+      }
       cellule.append(l3);
+    }
+    if (r.marge != null) {
+      const l4 = elt('p', 'scp-cell-val');
+      l4.append('SNR ', marque(elt('span', null, f1(r.snr)), 'parPasserelle', 'snr', ou), '\u00a0dB · marge ',
+        marque(elt('span', null, f1(r.marge)), 'parPasserelle', 'marge', ou), '\u00a0dB');
+      cellule.append(l4);
     }
     td.replaceChildren(cellule);
   });
