@@ -32,8 +32,9 @@ POINTS = [
 
 # Passerelles à leur place du 13/11/2026, même repère. Reportées à partir des
 # coordonnées GPS du 08/10, de l'échelle du plan et des maxima du balayage ;
-# précision de l'ordre de 5 à 10 m. Depuis, la e70 est sur le toit, la e67 au
-# local Eth (A04-A) et la 7766 est hors ligne (relevé du 27/11).
+# précision de l'ordre de 5 à 10 m. Depuis le 20/11, la e70 est sur le toit de
+# l'auditorium Jean Robieux, la e67 en A04-A (derrière le bar), la e6b en salle
+# 307 au S3, et la 7766 est hors ligne : voir build-cartes-sous-compteurs.py.
 PASSERELLES_1311 = [
     ("e67", 0.6543, 0.5380),
     ("e70", 0.6630, 0.5310),

@@ -153,3 +153,43 @@ résumé de la campagne du 08/10 utilisé pour la comparaison est dans
 
 Dans ces graphiques, les deux mesures du SC3 sont réunies (23 trames sur 30
 pour la e70) et les trames étiquetées `trajet` ne sont pas comptées.
+
+## Cartes chaud-froid par passerelle
+
+Une carte par passerelle, à sa place actuelle, avec les cinq emplacements
+mesurés le 27/11 : rouge quand tout passe, bleu quand on capte peu ou pas.
+La couleur est la part des trames reçues, teinte neutre au seuil de 80 %.
+C'est elle, et non le RSSI, qui départage les passerelles dans cette
+campagne : à -112 dBm, la e6b reçoit 15 trames sur 15 au SC1 et 1 sur 19 au
+CG. Le RSSI moyen est écrit à côté de chaque emplacement. Dans
+`img-cartes-chaud-froid/` :
+
+| Carte | Ce qu'elle montre |
+|---|---|
+| [`carte-e67-2026-11-27.jpg`](img-cartes-chaud-froid/carte-e67-2026-11-27.jpg) | e67, salle A04-A derrière le bar : SC2 et SC4, rien ailleurs |
+| [`carte-e6b-2026-11-27.jpg`](img-cartes-chaud-froid/carte-e6b-2026-11-27.jpg) | e6b, salle 307 au S3 : SC1 et SC3, une seule trame au CG |
+| [`carte-e70-2026-11-27.jpg`](img-cartes-chaud-froid/carte-e70-2026-11-27.jpg) | e70, toit de l'auditorium Jean Robieux : SC1, SC4 et CG ; SC2 et SC3 à la limite |
+| [`carte-meilleure-2026-11-27.jpg`](img-cartes-chaud-froid/carte-meilleure-2026-11-27.jpg) | La meilleure des trois à chaque emplacement |
+
+Positions sur le plan (`tools/build-cartes-sous-compteurs.py`) :
+
+- SC1, SC2 et SC3 : coordonnées GPS de la table `points_mesure`, recalées
+  sur le plan avec l'échelle et l'orientation des cartes du 13/11 ;
+- CG : le petit carré au bord gauche du plan que désigne l'annotation
+  « Compteur » ;
+- SC4 : juste après les toilettes de Maupertuis, à la jonction avec le S1.
+  **Position estimée, à confirmer** ;
+- e67 en A04-A, e6b en salle 307, e70 au milieu de l'auditorium Jean Robieux.
+
+Le plan d'origine n'est pas versionné. À défaut, `tools/extraire-plan.py` le
+retrouve à partir de la carte de l'état de l'art, en recalculant le voile de
+couleur de cette carte et en le retirant :
+
+```bash
+python3 tools/extraire-plan.py docs/img-etat-de-l-art/carte-couverture.jpg docs/balayage-2026-11-13-passerelles.csv plan-rdc.png
+```
+
+```bash
+python3 tools/build-cartes-sous-compteurs.py plan-rdc.png docs/sous-compteurs-2026-11-27.csv docs/img-cartes-chaud-froid
+```
+

@@ -23,7 +23,15 @@ RAMPES = {
     # Un point non reçu prend la borne basse : le bleu le plus foncé.
     "chaud-froid": (["#1b3a8c", "#3d7ed3", "#e6dfcc", "#f6b26b", "#ee7440", "#d6402f", "#9b1527"],
                     -125, -65, "Bleu : on capte peu ou pas. Rouge : bon signal."),
+    # Part des trames reçues, en % : bleu quand on ne capte pas, rouge quand
+    # tout passe. Teinte neutre à 80 %, le seuil de fiabilité ; tout ce qui est
+    # sous 40 %, aucune trame comprise, prend le bleu le plus foncé.
+    "taux": (["#1b3a8c", "#2f63b8", "#5d93d6", "#a9c8ea", "#e6dfcc", "#f08a4b", "#c62f2f"],
+             40, 100, "Bleu : on capte peu ou pas. Rouge : tout passe."),
 }
+
+# Titre et graduations de la légende de chaque rampe (par défaut : RSSI en dBm)
+UNITES = {"taux": ("Trames reçues", lambda v: f"{v} %")}
 
 
 def police(L, taille, gras=False):
@@ -98,7 +106,8 @@ def bandeau(carte, titre, sous_titre, rampe, notes):
     d.text((m, round(B * 0.34)), sous_titre, font=police(L, 0.0135), fill=ENCRE_2)
     lx0, lx1 = m + round(L * 0.13), m + round(L * 0.50)
     ly0, ly1 = round(B * 0.58), round(B * 0.72)
-    d.text((m, (ly0 + ly1) // 2), "RSSI (dBm)", font=police(L, 0.0145, True), fill=ENCRE, anchor="lm")
+    unite, graduation = UNITES.get(rampe, ("RSSI (dBm)", str))
+    d.text((m, (ly0 + ly1) // 2), unite, font=police(L, 0.0145, True), fill=ENCRE, anchor="lm")
     for x in range(lx0, lx1):
         u = (x - lx0) / (lx1 - lx0) * (len(couleurs) - 1)
         k = min(int(u), len(couleurs) - 2)
@@ -107,7 +116,7 @@ def bandeau(carte, titre, sous_titre, rampe, notes):
     for v in range(vmin, vmax + 1, 10):
         x = lx0 + (v - vmin) / (vmax - vmin) * (lx1 - lx0)
         d.line([x, ly1, x, ly1 + round(B * 0.04)], fill=ENCRE_2, width=3)
-        d.text((x, ly1 + round(B * 0.06)), f"{v}", font=police(L, 0.0125), fill=ENCRE_2, anchor="ma")
+        d.text((x, ly1 + round(B * 0.06)), graduation(v), font=police(L, 0.0125), fill=ENCRE_2, anchor="ma")
     for k, note in enumerate([sens] + list(notes)):
         d.text((lx1 + round(L * 0.03), ly0 + k * round(B * 0.12)), note, font=police(L, 0.0125), fill=ENCRE_2)
     return toile, d, B
