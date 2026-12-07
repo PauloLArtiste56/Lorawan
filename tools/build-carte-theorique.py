@@ -30,20 +30,13 @@ import numpy as np
 from PIL import Image
 
 from carte_commun import ENCRE, bandeau, fusionner, point, police, teinter
-from points_balayage import POINTS
+from points_balayage import PASSERELLES_1311 as PASSERELLES, POINTS
 
 F_MHZ = 868.0
 N_DISTANCE = 33.0            # UIT-R P.1238, bureaux, 900 MHz
 P_EMISSION_DBM = 14.0
 LARGEUR_PLAN_M = 171.0       # largeur réelle couverte par l'image du plan
 RAMPE = "etendue"
-
-# Position sur le plan, en fraction de la largeur et de la hauteur de l'image
-PASSERELLES = [
-    ("e67", 0.6543, 0.5380),
-    ("e70", 0.6630, 0.5310),
-    ("7766", 0.7300, 0.6900),
-]
 
 
 def rssi_theorique(d_m):

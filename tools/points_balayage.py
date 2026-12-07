@@ -29,3 +29,16 @@ POINTS = [
     ("B22", 0.3487, 0.7184),  # ancien B27
     ("B23", 0.3429, 0.6684),  # ancien B28
 ]
+
+# Passerelles à leur place du 13/11/2026, même repère. Reportées à partir des
+# coordonnées GPS du 08/10, de l'échelle du plan et des maxima du balayage ;
+# précision de l'ordre de 5 à 10 m. Depuis, la e70 est sur le toit, la e67 au
+# local Eth (A04-A) et la 7766 est hors ligne (relevé du 27/11).
+PASSERELLES_1311 = [
+    ("e67", 0.6543, 0.5380),
+    ("e70", 0.6630, 0.5310),
+    ("7766", 0.7300, 0.6900),
+]
+
+# Identifiant complet de chaque passerelle dans ChirpStack
+IDENTIFIANTS = {"e67": "7276ff0039090e67", "e70": "7276ff0039090e70", "7766": "7766554433221100"}
