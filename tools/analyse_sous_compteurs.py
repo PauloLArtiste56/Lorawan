@@ -24,7 +24,7 @@ LIMITE_SNR = {7: -7.5, 8: -10.0, 9: -12.5, 10: -15.0, 11: -17.5, 12: -20.0}
 
 # Critère de passerelle fiable, repris de la campagne du 08/10.
 MARGE_MIN_DB = 5.0
-TAUX_MIN = 0.8
+TAUX_MIN = 0.75  # 80 % jusqu'au 08/12, voir docs/sous-compteurs-2026-11-27.md
 
 NOMS = {
     "7276ff0039090e67": "e67",

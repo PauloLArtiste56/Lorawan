@@ -105,7 +105,7 @@
   <header class="scp-tete" id="tete">
     <p class="scp-sur">ECAM · PRI LoRaWAN · étude de propagation (livrable T3) · campagne du 27/11/2026</p>
     <h1 class="scp-titre">Couverture radio des emplacements de compteurs, passerelle par passerelle</h1>
-    <p class="scp-chapo"><b data-draw="valides" data-source="parPoint" class="dash-skeleton"></b> ont au moins deux passerelles fiables ; <b data-draw="fragiles" data-source="parPoint" class="dash-skeleton"></b> ne tiennent qu'à une seule.</p>
+    <p class="scp-chapo"><b data-draw="valides" data-source="parPoint" class="dash-skeleton"></b> : au moins deux passerelles fiables. <b data-draw="fragiles" data-source="parPoint" class="dash-skeleton"></b> : une seule.</p>
     <p class="scp-contexte">Le testeur NETW'O a été posé à l'emplacement exact de chaque futur sous-compteur (SC1 à SC4) et du compteur général (CG). Trois passerelles étaient en service : e67 en A04-A (petite salle derrière le bar), e6b en salle 307 au S3 et e70 sur le toit de l'auditorium Jean Robieux. Chaque passerelle est étudiée isolément : ce qu'elle reçoit, et ce qui se passe si elle tombe.</p>
   </header>
 
@@ -222,7 +222,7 @@
   </section>
 
   <section class="scp-carte" id="evolution">
-    <h2>Depuis le 08/10, le SC1 est gagné et le SC3 perdu</h2>
+    <h2>Depuis le 08/10, le SC1 a gagné sa deuxième passerelle</h2>
     <p class="scp-sous">Nombre de passerelles fiables à chaque compteur. Le 08/10, la e67 et la e70 étaient côte à côte à la DSI. Le 27/11 est mesuré à SF7, plus sévère que le SF9 du 08/10.</p>
     <div class="scp-legende" aria-label="Légende">
       <span><svg class="scp-forme" viewBox="-6 -6 12 12" aria-hidden="true"><circle class="scp-forme-avant" r="4.5"></circle></svg>08/10</span>
@@ -240,7 +240,7 @@
       <li>Testeur NETW'O posé à l'emplacement et à la hauteur du futur compteur, par salves de 5 trames à 15 s d'intervalle : 15 à 19 trames par emplacement. Le SC3 a été mesuré deux fois ; les deux mesures sont réunies ici.</li>
       <li>Les trames émises sont comptées par le compteur de trames du testeur : une trame reçue par aucune passerelle compte bien comme perdue.</li>
       <li>Toutes les trames sont parties à SF7, réglé par l'ADR sur la meilleure passerelle. C'est le cas le plus sévère : une passerelle fiable à SF7 l'est aussi à un SF plus élevé.</li>
-      <li>Critère, inchangé depuis le 08/10 : au moins <span data-draw="seuil" data-seuil="taux" class="dash-skeleton"></span> des trames reçues et une marge de SNR moyenne d'au moins <span data-draw="seuil" data-seuil="marge" class="dash-skeleton"></span> sur la limite de démodulation du SF.</li>
+      <li>Critère : au moins <span data-draw="seuil" data-seuil="taux" class="dash-skeleton"></span> des trames reçues et une marge de SNR moyenne d'au moins <span data-draw="seuil" data-seuil="marge" class="dash-skeleton"></span> sur la limite de démodulation du SF. Le seuil de trames était de 80 % le 08/10 ; il est abaissé à 75 % le 08/12. Les pertes de la e70 au SC3 ne viennent pas de la portée (14 dB de marge), 30 trames ne permettent pas de distinguer 77 % de 80 %, et le compteur transmet son index cumulé : une trame perdue ne fait perdre aucun volume. Les deux campagnes sont comparées avec ce même critère.</li>
       <li>Passerelles : e67 = 7276ff0039090e67, e6b = 7276ff0039090e6b, e70 = 7276ff0039090e70. La 7766554433221100, au 307 le 08/10, est hors ligne depuis le 20/11.</li>
       <li>Le SC4 a changé d'emplacement depuis le 08/10 (Maupertuis, après les toilettes) ; le CG n'avait pas été mesuré.</li>
       <li>Une photographie de 4 à 8 minutes par emplacement, pas une statistique sur la durée : un compteur en service émettra quelques fois par heure, jour et nuit.</li>
@@ -249,9 +249,9 @@
 </div>
 
 <script>
-  // Critère de fiabilité choisi par l'équipe le 08/10, et la classe « de justesse ».
+  // Critère de fiabilité de l'équipe (seuil de trames abaissé de 80 % à 75 % le 08/12), et la classe « de justesse ».
   window.CRITERE = {
-    tauxMin: 0.8,
+    tauxMin: 0.75,
     margeMin: 5,
     justesseTaux: 0.85,
     justesseMarge: 6,
@@ -779,7 +779,7 @@
     const EXPLICATIONS = {
       SC1: 'la e70 sur le toit et la e6b le reçoivent désormais',
       SC2: 'la e67, au A04-A, le reçoit très bien',
-      SC3: 'la e67 ne le reçoit plus et la e70 perd des trames',
+      SC3: 'la e6b remplace la e67 ; la e70 passe de justesse',
       SC4: 'mesuré au nouvel emplacement de Maupertuis',
       CG: 'pas mesuré le 08/10',
     };

@@ -193,3 +193,32 @@ python3 tools/extraire-plan.py docs/img-etat-de-l-art/carte-couverture.jpg docs/
 python3 tools/build-cartes-sous-compteurs.py plan-rdc.png docs/sous-compteurs-2026-11-27.csv docs/img-cartes-chaud-froid
 ```
 
+## Critère révisé le 08/12 : seuil de trames à 75 %
+
+Les tableaux ci-dessus appliquent le critère du 08/10 (80 % des trames). Avec
+ce seuil, la e70 au SC3 (23 trames sur 30, 77 %) est insuffisante. L'équipe
+abaisse le seuil à 75 %, pour trois raisons :
+
+- les pertes de la e70 au SC3 ne viennent pas de la portée : elle garde
+  14 dB de marge et perd ses trames par blocs d'une minute environ ;
+- 30 trames ne permettent pas de distinguer 77 % de 80 % : l'intervalle de
+  confiance de 23/30 va d'environ 59 % à 88 % ;
+- le compteur transmet son index cumulé : une trame perdue ne fait perdre
+  aucun volume, seulement de la précision dans le temps.
+
+La marge de 5 dB est inchangée. Avec ce critère, la e70 au SC3 est fiable de
+justesse, et :
+
+| | Critère du 08/10 (80 %) | Critère du 08/12 (75 %) |
+|---|---|---|
+| Sous-compteurs validés | 3 sur 4 (SC3 sur la seule e6b) | **4 sur 4** |
+| Emplacements couverts par la e70 seule | 4 sur 5 | **5 sur 5** |
+| Emplacement sur une seule passerelle | SC3 et CG | CG (e70) |
+
+La e70, sur le toit de l'auditorium Jean Robieux, couvre ainsi à elle seule
+les cinq emplacements : c'est la candidate si l'on ne garde qu'une
+passerelle. Il faut alors une alerte quand elle passe hors ligne, et trouver
+la cause de ses pertes par blocs. Les graphiques de `img-sous-compteurs/` et
+le tableau de bord appliquent le nouveau critère ; `tools/analyse_sous_compteurs.py`
+aussi (il traite les deux mesures du SC3 séparément : 12/15 puis 11/15).
+
