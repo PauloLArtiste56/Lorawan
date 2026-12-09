@@ -126,9 +126,54 @@ Le seuil de 25 h suppose la période par défaut de l'IWM-LR3 (12 h). Avec le
 simulateur, qui émet chaque minute, 0,1 h suffit pour l'essayer : débrancher
 la carte et attendre six minutes.
 
-Les alertes s'affichent dans Grafana (**Alerting > Alert list**). Pour être
-prévenu par mail, il faut un point de contact et un serveur SMTP : à décider
-avec les encadrants (qui est prévenu, par quel canal).
+Les alertes s'affichent dans Grafana (**Alerting > Alert list**).
+
+## Prévenir par mail
+
+Trois étapes : donner à Grafana un serveur d'envoi, créer un point de contact
+avec les destinataires, puis y envoyer les alertes des compteurs.
+
+**1. Serveur d'envoi**, dans `/etc/grafana/grafana.ini` (section `[smtp]`),
+puis `sudo systemctl restart grafana-server` :
+
+```ini
+[smtp]
+enabled = true
+host = smtp.gmail.com:587
+user = <adresse du compte d'envoi>
+password = """<mot de passe d'application>"""
+from_address = <adresse du compte d'envoi>
+from_name = Compteurs d'eau ECAM
+```
+
+- Pour la démonstration : un compte Gmail créé pour le projet, avec la
+  validation en deux étapes et un **mot de passe d'application** (Compte
+  Google > Sécurité). Le mot de passe habituel du compte est refusé.
+- Pour la version définitive : le relais SMTP de l'ECAM, à demander à la DSI
+  (adresse, port, authentification). Le pare-feu de l'école peut aussi
+  bloquer le port 587 vers l'extérieur.
+- Le mot de passe reste dans ce fichier, sur le serveur : ne le recopier ni
+  dans le dépôt ni dans un document.
+
+**2. Point de contact** : **Alerting > Notification configuration >
+Contact points > + Add contact point**. Nom `Responsables eau`, intégration
+**Email**, adresses des destinataires séparées par des points-virgules.
+Le bouton **Test** envoie un mail d'essai.
+
+**3. Routage** : onglet **Notification policies**, **+ New child policy**
+sous la politique par défaut. Étiquette `projet` = `eau-ecam` (portée par
+les quatre alertes), point de contact `Responsables eau`. Dans les réglages
+de temps, **Repeat interval** à `24h` : sans cela, Grafana renvoie le mail
+toutes les 4 h tant que l'alarme dure.
+
+Le mail reprend le résumé de l'alerte (« Fuite signalée par SC2-cafeteria »)
+et sa description, qui contient la conduite à tenir.
+
+Sans serveur SMTP, Grafana sait aussi prévenir sur Microsoft Teams (adresse
+de webhook d'un canal), Discord ou Telegram : même point de contact, autre
+intégration.
+
+Destinataires et canal définitifs : à décider avec les encadrants.
 
 ## Essai avec le simulateur
 
