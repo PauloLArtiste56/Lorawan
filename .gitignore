@@ -13,3 +13,6 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# Clés LoRaWAN des programmes embarqués : jamais versionnées
+firmware/**/cles.h
