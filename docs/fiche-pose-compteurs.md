@@ -13,8 +13,8 @@ intégrés au réseau LoRaWAN, car le devis exclut ce paramétrage.
 - **La position du compteur de Maupertuis** et **la compatibilité des
   compteurs Sferaco** avec le module : une fois posés, on ne les change plus.
 
-Tout le reste attendra notre retour : déclaration des modules,
-référentiel, Grafana, calage des index. Le cadran mécanique compte de toute
+Tout le reste peut attendre notre retour : déclaration des modules (déjà
+possible, voir plus bas), référentiel, calage des index. Le cadran mécanique compte de toute
 façon, aucune consommation n'est perdue ; on perd seulement la courbe de
 décembre. Seule inconnue : un module qui n'a pas pu se connecter
 réessaie-t-il seul (question 2) ?
@@ -61,15 +61,16 @@ si Rihet n'a pas répondu.
 La correspondance entre numéros du devis et repères est déduite des zones.
 La corriger sur place si besoin.
 
-## Les clés reçues : les garder pour janvier
+## Déclarer les modules dans ChirpStack (dès réception des clés)
 
-L'équipe est en entreprise du 14/12 à début janvier et déclarera les modules
-à son retour. D'ici là, il suffit de garder les clés reçues de Rihet et le
-relevé de pose, sans les recopier dans un document partagé.
+L'application « Compteurs eau ECAM » et le profil « B METERS IWM-LR3 » sont
+prêts depuis le 09/12. Si les clés arrivent pendant l'absence de l'équipe
+(du 14/12 à début janvier), les modules peuvent être déclarés tout de suite,
+en cinq minutes chacun ; sinon, garder les clés et le relevé de pose pour
+janvier, sans les recopier dans un document partagé.
 
-Pour mémoire, la déclaration d'un module dans ChirpStack
-(`http://localhost:8080`) se fait par **Applications > Compteurs eau ECAM >
-Add device** (application et profil à créer en janvier) :
+Sur le serveur, ChirpStack (`http://localhost:8080`), puis **Applications >
+Compteurs eau ECAM > Add device** :
 
 | Champ | Valeur |
 |---|---|
@@ -78,8 +79,8 @@ Add device** (application et profil à créer en janvier) :
 | Join EUI | `E41E0A90000FFFFF` (commun aux modules standard) |
 | Device profile | `B METERS IWM-LR3` |
 
-Puis onglet **OTAA keys** : l'**Application key** (AppKey) fournie par
-B METERS.
+**Submit**, puis onglet **OTAA keys** : coller l'**Application key**
+(AppKey) fournie par B METERS, **Submit**.
 
 ## Vérifier qu'un module émet
 
