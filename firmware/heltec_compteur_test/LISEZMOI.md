@@ -97,7 +97,9 @@ Essai du 09/12/2026 réussi avec la première version, au format du projet :
 join, puis une trame par minute décodée dans ChirpStack (par exemple
 `10 00 01 E2 6B 00 78 A0 00 14`, soit 123 499 L, 120 L/h, 3,60 V, 20 °C),
 reçue par la e6b et la e70 depuis la S307. La carte imite depuis le format
-de l'IWM-LR3 (`docs/iwm-lr3-trame.md`).
+de l'IWM-LR3 (`docs/iwm-lr3-trame.md`), validé le même jour : la trame
+`44 56341200 00000000 00 00 13 00` est décodée dans ChirpStack en relevé de
+123 456 L, sans reflux ni alarme.
 
 ## Si ça ne marche pas
 
