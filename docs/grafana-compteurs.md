@@ -1,0 +1,132 @@
+# Relevés des compteurs et alertes dans Grafana
+
+Suite de [`grafana-propagation.md`](grafana-propagation.md) : même serveur,
+même base `propagation`, même pont. Le pont range désormais aussi les
+relevés décodés par ChirpStack (codec du profil d'appareil, par exemple
+[`../decoders/iwm_lr3_decoder.js`](../decoders/iwm_lr3_decoder.js)).
+
+```
+module IWM-LR3 -> passerelles -> ChirpStack (décodage) -> MQTT
+               -> pont.py -> PostgreSQL : mesures_radio + releves -> Grafana
+```
+
+## Modèle de données
+
+Script : [`../tools/compteurs.sql`](../tools/compteurs.sql), rejouable sans
+risque.
+
+| Objet | Contenu |
+|---|---|
+| `compteurs` | Le référentiel : pour chaque module, son DevEUI, un repère (SC1 à SC4, CG, TEST), un nom, la zone alimentée, la localisation, le numéro de série, la date et l'index de pose |
+| `releves` | Une ligne par relevé : date, module, index en litres, reflux, octet d'alarmes, température, nombre de passerelles |
+| `v_releves` | Les relevés avec le nom du compteur à la place du DevEUI, la consommation et le débit moyen depuis le relevé précédent, chaque alarme en clair |
+| `v_etat_compteurs` | Une ligne par compteur : dernier relevé, heures sans relevé, index, alarmes. C'est la vue des alertes |
+
+Un module absent du référentiel est enregistré quand même et apparaît sous
+le nom « Inconnu » suivi de son DevEUI. Un index qui recule (module
+remplacé, simulateur redémarré) ne compte pas comme une consommation
+négative.
+
+Le jour de la pose, il suffit de déclarer chaque module :
+
+```sql
+INSERT INTO compteurs (dev_eui, repere, nom, zone, localisation, numero_serie, date_pose, index_pose_l)
+VALUES ('<deveui en minuscules>', 'SC2', 'Cafétéria', 'Cafétéria', 'Faux-plafond', '<n° de série>', '2026-12-21', 0);
+```
+
+## Installation sur le serveur
+
+1. Récupérer `compteurs.sql` et `pont_chirpstack_postgres.py` (dossier
+   `tools/` du dépôt) dans `~/Téléchargements`.
+2. Créer les tables (mot de passe de l'utilisateur `lorawan` demandé) :
+
+   ```bash
+   psql -h localhost -U lorawan -d propagation -f ~/Téléchargements/compteurs.sql
+   ```
+
+3. Remplacer le pont en gardant l'ancien de côté, puis le relancer :
+
+   ```bash
+   cp ~/pont-lorawan/pont.py ~/pont-lorawan/pont.py.avant-releves
+   cp ~/Téléchargements/pont_chirpstack_postgres.py ~/pont-lorawan/pont.py
+   sudo systemctl restart pont-lorawan
+   ```
+
+4. Vérifier : `journalctl -u pont-lorawan -f` doit afficher, pour chaque
+   relevé, `index=... L  alarmes=0x..` en fin de ligne.
+
+Retour arrière : recopier `pont.py.avant-releves` sur `pont.py` et relancer
+le service. Si la table `releves` manque, le pont le signale et continue
+d'enregistrer les mesures radio.
+
+## Tableau de bord « Compteurs d'eau ECAM »
+
+Source de données : la même source PostgreSQL que le tableau de bord de
+propagation.
+
+**1. État des compteurs** (visualisation Table, format Table) :
+
+```sql
+SELECT repere, compteur, zone, dernier_releve, heures_sans_releve,
+       index_l / 1000.0 AS index_m3, debit_moyen_lh,
+       alarme_fuite, alarme_fraude, alarme_reflux, alarme_pile_faible
+FROM v_etat_compteurs
+ORDER BY repere;
+```
+
+Sur les quatre colonnes d'alarme, un value mapping : `true` en rouge
+« ALARME », `false` en vert « - ».
+
+**2. Index** (Time series, format Time series, unité m³) :
+
+```sql
+SELECT horodatage AS "time", compteur AS metric, index_m3 AS value
+FROM v_releves
+WHERE $__timeFilter(horodatage)
+ORDER BY 1;
+```
+
+**3. Débit moyen entre deux relevés** (Time series, unité L/h, style
+« Bars » ou interpolation « Step after ») : même requête avec
+`debit_moyen_lh` à la place de `index_m3`.
+
+## Alertes
+
+Dans **Alerting > Alert rules > New alert rule**, une règle par alerte,
+toutes sur la source PostgreSQL, requête au format **Table**. Chaque ligne
+devient une instance d'alerte étiquetée par le nom du compteur.
+
+| Alerte | Requête | Condition | Conduite à tenir |
+|---|---|---|---|
+| Fuite signalée par le module | `SELECT compteur, CASE WHEN alarme_fuite THEN 1 ELSE 0 END AS valeur FROM v_etat_compteurs` | au-dessus de 0 | Vérifier la zone sur place, fermer sa vanne si la fuite est confirmée, prévenir le responsable du bâtiment. Remettre l'alarme à zéro (commande `SET_ALARM_DATA`) une fois réparée |
+| Fraude ou démontage | idem avec `alarme_fraude` | au-dessus de 0 | Vérifier que le module est en place et que rien n'est collé dessus |
+| Pile faible | idem avec `alarme_pile_faible` | au-dessus de 0 | Planifier le remplacement du module |
+| Compteur muet | `SELECT compteur, heures_sans_releve AS valeur FROM v_etat_compteurs` | au-dessus de 25 | Deux relevés de 12 h manqués : vérifier les passerelles, puis le module |
+
+Évaluation toutes les minutes. Résumé de l'alerte :
+`Alarme sur {{ $labels.compteur }}`.
+
+Le seuil de 25 h suppose la période par défaut de l'IWM-LR3 (12 h). Avec le
+simulateur, qui émet chaque minute, 0,1 h suffit pour l'essayer : débrancher
+la carte et attendre six minutes.
+
+Les alertes s'affichent dans Grafana (**Alerting > Alert list**). Pour être
+prévenu par mail, il faut un point de contact et un serveur SMTP : à décider
+avec les encadrants (qui est prévenu, par quel canal).
+
+## Essai avec le simulateur
+
+Avec `FUITE_L = 5` dans le programme du Heltec, l'alarme de fuite se lève au
+12e relevé après le démarrage : le panneau « État » passe la colonne fuite
+en rouge et l'alerte « Fuite signalée par le module » se déclenche. Remettre
+`FUITE_L = 0` et téléverser : l'alarme retombe et l'alerte se résout.
+
+## Limites
+
+- Les valeurs viennent du décodeur de ChirpStack. Si le décodage passe un
+  jour à µWiotys, le pont devra lire sa sortie à la place.
+- Avec un relevé toutes les 12 h, `debit_moyen_lh` est une moyenne sur 12 h :
+  il ne montre pas le minimum nocturne. La détection de fuite repose alors
+  sur l'alarme du module.
+- L'alerte « bilan incohérent » (somme des sous-compteurs supérieure au
+  compteur général) attend la télérelève du compteur général.

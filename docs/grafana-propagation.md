@@ -29,6 +29,8 @@ NETW'O  ->  passerelles  ->  ChirpStack  ->  Mosquitto (MQTT)
 | Grafana | port 3000, tableau de bord « Propagation LoRaWAN ECAM » |
 
 Le script de référence est versionné dans `tools/pont_chirpstack_postgres.py`.
+Depuis le 09/12, il range aussi les relevés décodés des compteurs : voir
+[`grafana-compteurs.md`](grafana-compteurs.md).
 
 ## Table
 

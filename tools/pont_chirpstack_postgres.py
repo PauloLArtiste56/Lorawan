@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
 """Pont entre ChirpStack et PostgreSQL.
 
-Écoute les trames montantes publiées par ChirpStack sur MQTT et enregistre
-une ligne par couple trame/passerelle, de sorte qu'une trame reçue par trois
-passerelles donne trois lignes. C'est ce qui permet de tracer une courbe de
-RSSI par passerelle, là où ChirpStack ne montre que la meilleure.
+Écoute les trames montantes publiées par ChirpStack sur MQTT et enregistre :
+
+- dans `mesures_radio`, une ligne par couple trame/passerelle, de sorte
+  qu'une trame reçue par trois passerelles donne trois lignes. C'est ce qui
+  permet de tracer une courbe de RSSI par passerelle, là où ChirpStack ne
+  montre que la meilleure ;
+- dans `releves`, une ligne par relevé de compteur, à partir des valeurs
+  décodées par le codec du profil ChirpStack (champ `object`). Tables et vues :
+  tools/compteurs.sql.
+
+Si la table `releves` n'existe pas encore, le relevé est signalé et ignoré :
+les mesures radio continuent d'être enregistrées.
 """
 
 import json
@@ -35,6 +43,26 @@ INSERT INTO mesures_radio
    gateway_id, rssi, snr, sf, frequence, f_cnt, nb_passerelles)
 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 """
+
+
+INSERTION_RELEVE = """
+INSERT INTO releves
+  (horodatage, trame_id, dev_eui, f_cnt, index_l, reflux_l, alarmes,
+   temperature_c, nb_passerelles)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (trame_id) DO NOTHING
+"""
+
+# Bits de l'octet d'alarmes de l'IWM-LR3, sous les noms du décodeur
+# (decoders/iwm_lr3_decoder.js).
+BITS_ALARMES = {
+    "magnetic": 0x01,
+    "removal": 0x02,
+    "sensor_fraud": 0x04,
+    "leak": 0x08,
+    "reverse_flow": 0x10,
+    "low_battery": 0x20,
+}
 
 
 def emplacement_courant():
@@ -75,6 +103,38 @@ def lignes_de(trame):
     ]
 
 
+def releve_de(trame):
+    """Le relevé décodé par ChirpStack, ou None si la trame n'en porte pas."""
+    objet = trame.get("object") or {}
+    index = objet.get("index_l")
+    if not isinstance(index, (int, float)):
+        return None
+    alarmes = objet.get("alarms") or {}
+    octet = sum(bit for nom, bit in BITS_ALARMES.items() if alarmes.get(nom))
+    infos = trame.get("deviceInfo") or {}
+    return (
+        trame.get("time") or datetime.now(timezone.utc).isoformat(),
+        trame.get("deduplicationId"),
+        infos.get("devEui"),
+        trame.get("fCnt"),
+        int(index),
+        objet.get("reverse_l"),
+        octet,
+        objet.get("temperature_c"),
+        len(trame.get("rxInfo") or []),
+    )
+
+
+def enregistrer_releve(cnx, releve):
+    try:
+        with cnx, cnx.cursor() as curseur:
+            curseur.execute(INSERTION_RELEVE, releve)
+    except psycopg2.Error as erreur:
+        print(f"relevé non enregistré : {erreur}".strip(), file=sys.stderr, flush=True)
+        return False
+    return True
+
+
 def sur_message(client, donnees, message):
     try:
         trame = json.loads(message.payload)
@@ -90,11 +150,16 @@ def sur_message(client, donnees, message):
     with cnx, cnx.cursor() as curseur:
         curseur.executemany(INSERTION, lignes)
 
+    releve = releve_de(trame)
+    texte_releve = ""
+    if releve and enregistrer_releve(cnx, releve):
+        texte_releve = f"  index={releve[4]} L  alarmes=0x{releve[6]:02x}"
+
     premiere = lignes[0]
     print(
         f"{premiere[0]}  {premiere[3]}  fCnt={premiere[10]}  "
         f"SF{premiere[8]}  {len(lignes)} passerelle(s)  "
-        f"lieu={premiere[4] or '-'}",
+        f"lieu={premiere[4] or '-'}{texte_releve}",
         flush=True,
     )
 
