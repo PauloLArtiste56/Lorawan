@@ -67,9 +67,11 @@ Pour le remettre plus tard :
 
 ## 3. Préparer ChirpStack
 
-1. **Device Profiles > Add device profile**, nommé `Compteur eau (test)` :
+1. Menu de gauche, partie **Tenant** : **Device Profiles > Add device
+   profile** (et non « Add device » dans l'application), nommé
+   `Compteur eau (test)` :
    - **General** : EU868, LoRaWAN 1.0.3, révision B, même ADR que le profil
-     « chirpstack » ;
+     « chirpstack », intervalle attendu de 60 s ;
    - **Join (OTAA / ABP)** : « Device supports OTAA » coché ;
    - **Codec** : « JavaScript functions », et coller tout le contenu de
      `decoders/water_meter_decoder.js`.
@@ -86,13 +88,19 @@ Pour le remettre plus tard :
    champ **object** décodé : `index_l`, `flow_lph`, `message_type`...
 4. Sur le serveur, `journalctl -u pont-lorawan -f` montre les mêmes trames.
 
+Essai du 09/12/2026 réussi : join, puis une trame par minute décodée dans
+ChirpStack (par exemple `10 00 01 E2 6B 00 78 A0 00 14`, soit 123 499 L,
+120 L/h, 3,60 V, 20 °C), reçue par la e6b et la e70 depuis la S307.
+
 ## Si ça ne marche pas
 
 | Symptôme | Piste |
 |---|---|
 | « Connexion au reseau (join)... » sans suite | Bibliothèque restée sur US915 (étape 1.4) ; AppKey mal recopiée |
 | Events ChirpStack : erreur de DevNonce déjà utilisé | La carte réutilise un nonce déjà vu ; supprimer l'appareil et le recréer avec le même DevEUI et la même AppKey |
-| Pas de champ object | Profil pas changé, ou décodeur mal collé |
+| Pas de champ object, ou log `UPLINK_CODEC` en erreur | Profil pas changé (le profil « chirpstack » décode en Cayenne LPP), ou décodeur mal collé |
+| Serial Monitor : « Not connected » juste après le téléversement | Fermer l'onglet du moniteur, **Tools > Port** et recliquer sur le port, rouvrir le moniteur, puis appuyer sur RST |
+| Trames **up** sur le FPort 0 juste après le join | Normal : la carte répond aux commandes du réseau (état de la pile, ADR). Elles cessent au bout de quelques trames |
 | Erreur de compilation | Me l'envoyer telle quelle |
 
 ## Réglages
