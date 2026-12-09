@@ -51,7 +51,7 @@
   },
   "refresh": "1m",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "templating": {
     "list": []
   },
@@ -272,7 +272,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT repere             AS \"Repère\",\n       compteur           AS \"Compteur\",\n       zone               AS \"Zone\",\n       dernier_releve     AS \"Dernier relevé\",\n       heures_sans_releve AS \"Silence\",\n       index_l / 1000.0   AS \"Index (m³)\",\n       debit_moyen_lh     AS \"Débit (L/h)\",\n       alarme_fuite       AS \"Fuite\",\n       alarme_fraude      AS \"Fraude\",\n       alarme_reflux      AS \"Reflux\",\n       alarme_pile_faible AS \"Pile\"\nFROM v_etat_compteurs\nORDER BY repere"
+          "rawSql": "SELECT repere             AS \"Repère\",\n       compteur           AS \"Compteur\",\n       zone               AS \"Zone\",\n       dernier_releve     AS \"Dernier relevé\",\n       heures_sans_releve * 3600 AS \"Silence\",\n       index_l / 1000.0   AS \"Index (m³)\",\n       debit_moyen_lh     AS \"Débit (L/h)\",\n       alarme_fuite       AS \"Fuite\",\n       alarme_fraude      AS \"Fraude\",\n       alarme_reflux      AS \"Reflux\",\n       alarme_pile_faible AS \"Pile\"\nFROM v_etat_compteurs\nORDER BY repere"
         }
       ],
       "options": {
@@ -345,11 +345,11 @@
               },
               {
                 "id": "unit",
-                "value": "h"
+                "value": "s"
               },
               {
                 "id": "decimals",
-                "value": 1
+                "value": 0
               },
               {
                 "id": "description",
