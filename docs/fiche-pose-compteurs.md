@@ -21,6 +21,9 @@ réessaie-t-il seul (question 2) ?
 
 ## Avant la pose : à demander à Rihet
 
+Demandé par mail le 09/12 (Paul Thiboult, Denys Boiteau en copie). À relancer
+si Rihet n'a pas répondu.
+
 1. **Les identifiants LoRaWAN de chaque module IWM-LR3 : DevEUI et AppKey.**
    B METERS les fournit sur demande, avec le numéro de série de chaque
    module. C'est le point bloquant : il faut les avoir **avant la pose**,
