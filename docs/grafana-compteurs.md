@@ -61,8 +61,16 @@ d'enregistrer les mesures radio.
 
 ## Tableau de bord « Compteurs d'eau ECAM »
 
-Source de données : la même source PostgreSQL que le tableau de bord de
-propagation.
+**Import direct** : [`../tools/grafana-compteurs.json`](../tools/grafana-compteurs.json).
+Dans Grafana, **Dashboards > New > Import**, déposer le fichier, choisir la
+source PostgreSQL de la base `propagation`, puis **Import**. Il contient
+trois compteurs en tête (en alarme, muets, suivis), le tableau d'état, les
+courbes d'index et de débit, et la liste des derniers relevés avec leurs
+alarmes en toutes lettres. Les requêtes ont été vérifiées sur une base
+d'essai.
+
+Pour le construire à la main, source de données : la même source
+PostgreSQL que le tableau de bord de propagation.
 
 **1. État des compteurs** (visualisation Table, format Table) :
 
