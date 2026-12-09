@@ -5,6 +5,20 @@ Nous ne serons pas sur place, ni disponibles avant janvier (période en
 entreprise) : sans les éléments ci-dessous, les modules ne pourront pas être
 intégrés au réseau LoRaWAN, car le devis exclut ce paramétrage.
 
+## Ce qui ne peut pas attendre janvier
+
+- **Le relevé à la pose** (tableau ci-dessous) : deux compteurs sont en
+  faux-plafond, accessibles facilement seulement pendant les travaux, avec
+  l'échafaudage.
+- **La position du compteur de Maupertuis** et **la compatibilité des
+  compteurs Sferaco** avec le module : une fois posés, on ne les change plus.
+
+Tout le reste peut attendre notre retour : déclaration des modules,
+référentiel, Grafana, calage des index. Le cadran mécanique compte de toute
+façon, aucune consommation n'est perdue ; on perd seulement la courbe de
+décembre. Seule inconnue : un module qui n'a pas pu se connecter
+réessaie-t-il seul (question 2) ?
+
 ## Avant la pose : à demander à Rihet
 
 1. **Les identifiants LoRaWAN de chaque module IWM-LR3 : DevEUI et AppKey.**
