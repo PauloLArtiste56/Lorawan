@@ -99,7 +99,10 @@ join, puis une trame par minute décodée dans ChirpStack (par exemple
 reçue par la e6b et la e70 depuis la S307. La carte imite depuis le format
 de l'IWM-LR3 (`docs/iwm-lr3-trame.md`), validé le même jour : la trame
 `44 56341200 00000000 00 00 13 00` est décodée dans ChirpStack en relevé de
-123 456 L, sans reflux ni alarme.
+123 456 L, sans reflux ni alarme. Avec `FUITE_L = 5`, l'alarme de fuite est
+apparue au 12e relevé après le join (`44 57351200 00000000 00 00 13 08`,
+`leak: true`). Les trames vides du FPort 0 qui suivent un join sont
+décodées en `EMPTY`, sans erreur.
 
 ## Si ça ne marche pas
 
