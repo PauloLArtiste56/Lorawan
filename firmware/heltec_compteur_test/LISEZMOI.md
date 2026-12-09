@@ -13,10 +13,11 @@ Pour imiter l'IWM-LR3, seule la fonction `construireTrame()` changera.
 Le programme n'a pas pu être compilé là où il a été écrit : signaler toute
 erreur de compilation.
 
-## 0. Sauvegarder le programme actuel de la carte
+## 0. Sauvegarder le programme actuel de la carte (facultatif)
 
-Téléverser ce programme efface celui de Denys Boiteau. Le sauvegarder
-d'abord, sur le PC Linux où la carte est branchée :
+Téléverser ce programme efface celui qui est sur la carte. Pour la carte de
+Denys Boiteau, inutile : il ne s'en sert plus (09/12). Pour une autre carte,
+sauvegarder d'abord, depuis un PC Linux où elle est branchée :
 
 ```bash
 sudo apt install pipx && pipx install esptool
