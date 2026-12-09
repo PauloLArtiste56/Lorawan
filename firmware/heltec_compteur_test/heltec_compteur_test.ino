@@ -1,12 +1,14 @@
-// Compteur d'eau simulé sur Heltec WiFi LoRa 32 V2, pour tester la chaîne
-// LoRaWAN avant la pose des vrais compteurs.
+// Compteur d'eau simulé sur Heltec WiFi LoRa 32 V2, qui imite le module
+// B METERS IWM-LR3 retenu pour les sous-compteurs.
 //
 // La carte rejoint le réseau en OTAA, puis envoie toutes les PERIODE_S
-// secondes un relevé non confirmé, avec un index qui augmente comme celui
-// d'un compteur. En attendant la notice du module B METERS IWM-LR3, la trame
-// suit le format du projet (docs/lorawan-payload.md, port 1, 10 octets),
-// décodé par decoders/water_meter_decoder.js. Seule construireTrame() sera
-// à changer pour imiter l'IWM-LR3.
+// secondes un relevé non confirmé sur le port 1, au format du relevé
+// périodique de l'IWM-LR3 (13 octets, 15 avec la température), décrit dans
+// docs/iwm-lr3-trame.md et décodé par decoders/iwm_lr3_decoder.js.
+//
+// Ce qui diffère du vrai module : la période (12 h par défaut sur l'IWM-LR3,
+// une minute ici pour les essais), et l'absence de réponse aux commandes
+// descendantes.
 //
 // Bibliothèque : MCCI LoRaWAN LMIC library, réglée sur EU868 (voir LISEZMOI.md).
 // Les clés sont dans cles.h, qui n'est pas versionné.
@@ -19,11 +21,23 @@
 
 // ---------------------------------------------------------------- Réglages
 
-const unsigned PERIODE_S = 60;          // un relevé par minute pendant les essais
-const uint8_t PORT_RELEVE = 1;          // port du relevé périodique
+const unsigned PERIODE_S = 60;          // un relevé par minute pendant les essais (12 h sur le vrai module)
+const uint8_t PORT_RELEVE = 1;          // l'IWM-LR3 émet sur le port 1
 const uint32_t INDEX_DEPART_L = 123456; // index de départ du compteur simulé, en litres
-const uint8_t CONSO_MAX_L = 10;         // consommation tirée au hasard par période, de 0 à ce maximum
+const uint8_t CONSO_MAX_L = 10;         // consommation par période : nulle une fois sur deux, sinon de 1 à ce maximum
 const uint8_t FUITE_L = 0;              // fuite simulée, ajoutée à chaque période (0 : pas de fuite)
+const uint32_t REFLUX_L = 0;            // compteur de reflux simulé, en litres (alarme au-delà de 20 L)
+const uint8_t ALARMES_FORCEES = 0x00;   // alarmes à ajouter pour un essai (bits ci-dessous), 0 : aucune
+const bool AVEC_TEMPERATURE = false;    // true : trame de 15 octets avec la température
+const int16_t TEMPERATURE_DIXIEMES = 200;  // 20,0 °C
+
+// Octet d'alarmes de l'IWM-LR3
+const uint8_t ALARME_MAGNETIQUE = 0x01;
+const uint8_t ALARME_DEMONTAGE = 0x02;
+const uint8_t ALARME_FRAUDE_CAPTEUR = 0x04;
+const uint8_t ALARME_FUITE = 0x08;
+const uint8_t ALARME_REFLUX = 0x10;
+const uint8_t ALARME_PILE_FAIBLE = 0x20;
 
 // ------------------------------------------------- Brochage Heltec V2 (SX1276)
 
@@ -60,24 +74,44 @@ void os_getDevKey(u1_t* buf) { lireHexa(APP_KEY, buf, 16, false); }
 // ------------------------------------------------------- Compteur simulé
 
 static uint32_t indexL = INDEX_DEPART_L;
-static bool premierEnvoi = true;
-static uint8_t trame[10];
+static uint8_t heuresDeFuite = 0;  // périodes consécutives avec au moins 3 L
+static uint8_t trame[15];
 static osjob_t tacheEnvoi;
 
-// Trame du projet, port 1 : en-tête, index (litres), débit (L/h), batterie,
-// indicateurs, température. À remplacer par le format IWM-LR3.
-static size_t construireTrame(uint32_t index, uint16_t debitLh) {
-  trame[0] = premierEnvoi ? 0x12 : 0x10;  // version 1 ; BOOT puis PERIODIC
-  trame[1] = (index >> 24) & 0xFF;
-  trame[2] = (index >> 16) & 0xFF;
-  trame[3] = (index >> 8) & 0xFF;
-  trame[4] = index & 0xFF;
-  trame[5] = (debitLh >> 8) & 0xFF;
-  trame[6] = debitLh & 0xFF;
-  trame[7] = 160;                         // 2,00 + 160 x 0,01 = 3,60 V
-  trame[8] = 0x00;                        // aucun indicateur
-  trame[9] = 20;                          // 20 °C
-  return 10;
+// Compteur sur 8 chiffres en BCD, octet de poids faible en premier :
+// 12074 L donne 74 20 01 00.
+static void ecrireBcd(uint8_t* octets, uint32_t valeur) {
+  for (int i = 0; i < 4; i++) {
+    uint8_t unites = valeur % 10;
+    valeur /= 10;
+    uint8_t dizaines = valeur % 10;
+    valeur /= 10;
+    octets[i] = (dizaines << 4) | unites;
+  }
+}
+
+// Relevé périodique de l'IWM-LR3 (manuel B METERS v1.0, pages 8 à 10).
+static size_t construireTrame(uint32_t index, uint32_t reflux, uint8_t alarmes) {
+  // Au-delà de 99 999 999 L, le module passe en décalitres (VIF 0x14), etc.
+  uint8_t vif = 0x13;
+  while (index > 99999999UL && vif < 0x16) {
+    index /= 10;
+    vif++;
+  }
+  trame[0] = 0x44;               // code d'application
+  ecrireBcd(&trame[1], index);   // index absolu : compté moins reflux
+  ecrireBcd(&trame[5], reflux);  // compteur de reflux
+  trame[9] = 0x00;               // K = 1 litre, toujours le cas sur l'IWM-LR3
+  trame[10] = 0x00;              // milieu : eau (0x01 : eau chaude)
+  trame[11] = vif;
+  trame[12] = alarmes;
+  if (!AVEC_TEMPERATURE) return 13;
+  // Dixièmes de degré, poids fort en premier, bit 15 à 1 si négatif.
+  uint16_t t = TEMPERATURE_DIXIEMES < 0 ? (uint16_t)(-TEMPERATURE_DIXIEMES) | 0x8000
+                                        : (uint16_t)TEMPERATURE_DIXIEMES;
+  trame[13] = t >> 8;
+  trame[14] = t & 0xFF;
+  return 15;
 }
 
 static void afficherTrame(size_t n) {
@@ -95,20 +129,29 @@ static void envoyer(osjob_t* tache) {
     Serial.println(F("Envoi précédent encore en cours, relevé reporté"));
     return;
   }
-  uint32_t conso = random(0, CONSO_MAX_L + 1) + FUITE_L;
+  uint32_t conso = (random(0, 2) ? random(1, CONSO_MAX_L + 1) : 0) + FUITE_L;
   indexL += conso;
-  uint16_t debitLh = (uint16_t)(conso * 3600UL / PERIODE_S);
-  size_t n = construireTrame(indexL, debitLh);
+
+  // Alarme de fuite comme sur le module : au moins 3 L par heure pendant
+  // 12 heures de suite, levée dès que l'écoulement s'arrête. Ici, une
+  // période compte pour une heure.
+  if (conso == 0) heuresDeFuite = 0;
+  else if (conso >= 3 && heuresDeFuite < 12) heuresDeFuite++;
+  uint8_t alarmes = ALARMES_FORCEES;
+  if (heuresDeFuite >= 12) alarmes |= ALARME_FUITE;
+  if (REFLUX_L > 20) alarmes |= ALARME_REFLUX;
+
+  size_t n = construireTrame(indexL, REFLUX_L, alarmes);
 
   Serial.print(F("Index "));
   Serial.print(indexL);
-  Serial.print(F(" L, debit "));
-  Serial.print(debitLh);
-  Serial.println(F(" L/h"));
+  Serial.print(F(" L (+"));
+  Serial.print(conso);
+  Serial.print(F(" L), alarmes 0x"));
+  Serial.println(alarmes, HEX);
   afficherTrame(n);
 
   LMIC_setTxData2(PORT_RELEVE, trame, n, 0);  // 0 : trame non confirmée
-  premierEnvoi = false;
 }
 
 // ---------------------------------------------------------- Événements LMIC
@@ -154,7 +197,7 @@ void setup() {
   Serial.begin(115200);
   delay(500);
   Serial.println();
-  Serial.println(F("Compteur d'eau simule, Heltec WiFi LoRa 32 V2"));
+  Serial.println(F("Compteur d'eau simule (format IWM-LR3), Heltec WiFi LoRa 32 V2"));
   Serial.print(F("DevEUI "));
   Serial.println(DEV_EUI);
 

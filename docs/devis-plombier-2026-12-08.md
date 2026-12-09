@@ -59,9 +59,12 @@ Ce que le devis confirme :
    ferait tomber le S1 dans le résidu.
 3. **Ce qu'il faut obtenir avec les modules**, faute de quoi l'intégration
    n'est pas possible :
-   - pour chaque module : DevEUI, JoinEUI et AppKey ;
-   - la notice IWM-LR3, partie format de trame, et l'outil de configuration
-     s'il en faut un (poids d'impulsion, période d'émission) ;
+   - pour chaque module : DevEUI et AppKey, que B METERS fournit sur demande
+     (le JoinEUI est commun : `E41E0A90000FFFFF`) ;
+   - la confirmation que le compteur Sferaco est compatible avec l'IWM-LR3
+     (famille B METERS à index inductif, suffixe « -I ») ;
+   - la possibilité de passer la période d'émission de 12 h à 1 h, et l'outil
+     NFC pour le faire ;
    - **à la pose** : pour chaque compteur, son emplacement, son numéro de
      série, le DevEUI de son module et l'index affiché. Sans ce relevé, on ne
      saura pas quel identifiant correspond à quelle zone.

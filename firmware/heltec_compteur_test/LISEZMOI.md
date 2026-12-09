@@ -74,7 +74,10 @@ Pour le remettre plus tard :
      « chirpstack », intervalle attendu de 60 s ;
    - **Join (OTAA / ABP)** : « Device supports OTAA » coché ;
    - **Codec** : « JavaScript functions », et coller tout le contenu de
-     `decoders/water_meter_decoder.js`.
+     `decoders/iwm_lr3_decoder.js`.
+
+   Si le profil existe déjà avec l'ancien décodeur (`water_meter_decoder.js`,
+   format du projet), remplacer seulement le contenu de l'onglet Codec.
 2. Sur l'appareil `capteur_distance_b01`, onglet **Configuration** : choisir
    ce profil et enregistrer.
 
@@ -83,14 +86,18 @@ Pour le remettre plus tard :
 1. Brancher la carte sur le PC qui a l'Arduino IDE, ouvrir
    `heltec_compteur_test.ino`, choisir le port, téléverser.
 2. Moniteur série à 115200 baud : « Reseau rejoint », puis toutes les
-   minutes « Index ... L » et « Trame envoyee ».
-3. Dans ChirpStack, onglet **Events**, une ligne **up** par minute, avec un
-   champ **object** décodé : `index_l`, `flow_lph`, `message_type`...
+   minutes « Index ... L », la trame (13 octets commençant par `44`) et
+   « Trame envoyee ».
+3. Dans ChirpStack, onglet **Events**, une ligne **up** par minute sur le
+   FPort 1, avec un champ **object** décodé : `message_type` (`REPORT`),
+   `index_l`, `reverse_l`, `alarms`...
 4. Sur le serveur, `journalctl -u pont-lorawan -f` montre les mêmes trames.
 
-Essai du 09/12/2026 réussi : join, puis une trame par minute décodée dans
-ChirpStack (par exemple `10 00 01 E2 6B 00 78 A0 00 14`, soit 123 499 L,
-120 L/h, 3,60 V, 20 °C), reçue par la e6b et la e70 depuis la S307.
+Essai du 09/12/2026 réussi avec la première version, au format du projet :
+join, puis une trame par minute décodée dans ChirpStack (par exemple
+`10 00 01 E2 6B 00 78 A0 00 14`, soit 123 499 L, 120 L/h, 3,60 V, 20 °C),
+reçue par la e6b et la e70 depuis la S307. La carte imite depuis le format
+de l'IWM-LR3 (`docs/iwm-lr3-trame.md`).
 
 ## Si ça ne marche pas
 
@@ -105,6 +112,16 @@ ChirpStack (par exemple `10 00 01 E2 6B 00 78 A0 00 14`, soit 123 499 L,
 
 ## Réglages
 
-En tête du programme : période d'envoi (`PERIODE_S`), index de départ,
-consommation aléatoire par période et fuite simulée (`FUITE_L`, en litres
-par période), utile pour tester les alertes de fuite.
+En tête du programme :
+
+| Réglage | Effet |
+|---|---|
+| `PERIODE_S` | Période d'envoi : 60 s pour les essais (12 h sur le vrai module) |
+| `INDEX_DEPART_L` | Index de départ, en litres |
+| `CONSO_MAX_L` | Consommation par période : nulle une fois sur deux, sinon de 1 L à ce maximum |
+| `FUITE_L` | Fuite ajoutée à chaque période. À 3 L ou plus, l'alarme de fuite se lève au bout de 12 périodes, comme sur le module au bout de 12 heures |
+| `REFLUX_L` | Compteur de reflux. Au-delà de 20 L, l'alarme de reflux se lève |
+| `ALARMES_FORCEES` | Alarmes ajoutées à chaque trame, par exemple `ALARME_DEMONTAGE` ou `ALARME_PILE_FAIBLE` |
+| `AVEC_TEMPERATURE`, `TEMPERATURE_DIXIEMES` | Trame de 15 octets avec la température |
+
+Le simulateur ne répond pas aux commandes descendantes du module.

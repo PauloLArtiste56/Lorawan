@@ -18,7 +18,7 @@ propre à chaque compteur : sans elle, la trame arrive mais reste illisible.
 | B-meters HYDROSONIC | Compteur à ultrasons, radio intégrée (LoRaWAN ou wM-Bus selon version) | À confirmer | À demander au fournisseur | Retenu, devis à demander |
 | Diehl HYDRUS 2.0 | Compteur à ultrasons, radio intégrée | Oui : trame OMS, clé AES par compteur fournie par Diehl | À demander à Diehl | Troisième choix |
 | B-meters HYDRODIGIT S1 / M1 | Compteur à jet unique, double radio | À confirmer | À demander au fournisseur | Écarté |
-| B METERS IWM-LR3 | Module LoRaWAN classe A lisant les impulsions des compteurs B METERS à jets multiples (GMDM-I, GMB-I...) | À confirmer | Existe : référentiel The Things Network, catalogue ThingPark (`b-meters:iwm-lr3:1`) ; compatibilité µWiotys à vérifier | **Retenu pour les sous-compteurs (réunion du 08/12)** |
+| B METERS IWM-LR3 | Module LoRaWAN classe A qui lit par induction l'index tournant des compteurs B METERS (CPR-M3-I, GMDM-I, GMB-RP-I, GMB-I). Un relevé toutes les 12 h par défaut, alarmes de fuite, démontage, fraude, reflux et pile | 4 modules avec compteurs Sferaco dans le devis Rihet du 08/12 | Format de trame dans le manuel B METERS, résumé dans [`iwm-lr3-trame.md`](iwm-lr3-trame.md) ; décodeur ChirpStack écrit ; compatibilité µWiotys à vérifier | **Retenu pour les sous-compteurs (réunion du 08/12)** |
 | Watteco Pulse SENS'O | Lecture d'un compteur à impulsions | Non | Fourni par Watteco | Devis Airicom ; piste pour le compteur général |
 | Thermokon CubicMeter (EBDS) | Détecteur de fuite à pince, sans coupure | À confirmer | À demander à EBDS | Piste détection de fuite |
 | Testeur Watteco NETW'O | Mesures de couverture | Non | Fourni par Watteco | En service |
