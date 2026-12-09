@@ -47,6 +47,9 @@ Ce que le devis confirme :
 
 ## Points à vérifier avant la pose
 
+Nous ne pouvons pas contacter Rihet et ne serons pas à la pose : ces points
+passent par Denys Boiteau, avec la fiche [`fiche-pose-compteurs.md`](fiche-pose-compteurs.md).
+
 1. **Compteurs en faux-plafond (n° 1 et n° 3).** Le n° 1 est sans doute le
    SC3, le point le plus fragile de la campagne. Si le testeur avait été tenu
    sous le faux-plafond le 27/11, le module, posé au-dessus, peut perdre
