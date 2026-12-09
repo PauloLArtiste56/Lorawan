@@ -90,10 +90,15 @@ B METERS.
 
 ## Si les clés n'arrivent pas avant la pose
 
-Les modules se réveilleront sans pouvoir se connecter. La réponse à la
-question 2 dira s'ils réessaient seuls (il suffira alors de les déclarer
-plus tard) ou s'il faudra les réinitialiser par NFC. Le relevé du tableau
-ci-dessus reste indispensable dans les deux cas.
+Les modules se réveilleront sans pouvoir se connecter. Le manuel B METERS
+ne prévoit pas d'abandon : dans son schéma des états (p. 2), un module en
+connexion n'en sort qu'une fois connecté, ou par une réinitialisation. Il
+devrait donc réessayer jusqu'à ce qu'on le déclare en janvier.
+
+Sans réponse de Rihet à la question 2, on laisse donc Rihet poser et clipser
+les modules normalement. Au pire, il faudra les réinitialiser par NFC en
+janvier. Le relevé du tableau ci-dessus reste indispensable dans tous les
+cas.
 
 ## En janvier
 
