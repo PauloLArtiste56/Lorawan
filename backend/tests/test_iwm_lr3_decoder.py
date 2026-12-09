@@ -101,3 +101,9 @@ def test_trames_rejetees(hexa):
 def test_trame_inconnue_transmise_brute():
     data = decode("01 02 00 00")["data"]
     assert data == {"message_type": "UNKNOWN", "raw_hex": "01020000"}
+
+
+def test_trame_vide_sans_erreur():
+    # Après un join, le réseau reçoit des trames sans données (réponses aux
+    # commandes MAC) : ChirpStack appelle quand même le décodeur.
+    assert decode("") == {"data": {"message_type": "EMPTY"}}

@@ -134,7 +134,9 @@ function decoderReponse(octets) {
 function decodeUplink(input) {
   var octets = input.bytes;
   if (octets.length === 0) {
-    return { errors: ["trame vide"] };
+    // Trame sans données (port 0) : elle ne porte que des réponses aux
+    // commandes du réseau, juste après un join. Rien à décoder, pas d'erreur.
+    return { data: { message_type: "EMPTY" } };
   }
   if (octets[0] === 0x44) {
     return decoderReleve(octets);
