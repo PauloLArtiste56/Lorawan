@@ -51,7 +51,7 @@
   },
   "refresh": "1m",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "templating": {
     "list": []
   },
@@ -272,7 +272,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT repere             AS \"Repère\",\n       compteur           AS \"Compteur\",\n       zone               AS \"Zone\",\n       dernier_releve     AS \"Dernier relevé\",\n       heures_sans_releve AS \"Heures sans relevé\",\n       index_l / 1000.0   AS \"Index (m³)\",\n       debit_moyen_lh     AS \"Débit moyen (L/h)\",\n       alarme_fuite       AS \"Fuite\",\n       alarme_fraude      AS \"Fraude\",\n       alarme_reflux      AS \"Reflux\",\n       alarme_pile_faible AS \"Pile faible\",\n       nb_passerelles     AS \"Passerelles\"\nFROM v_etat_compteurs\nORDER BY repere"
+          "rawSql": "SELECT repere             AS \"Repère\",\n       compteur           AS \"Compteur\",\n       zone               AS \"Zone\",\n       dernier_releve     AS \"Dernier relevé\",\n       heures_sans_releve AS \"Silence\",\n       index_l / 1000.0   AS \"Index (m³)\",\n       debit_moyen_lh     AS \"Débit (L/h)\",\n       alarme_fuite       AS \"Fuite\",\n       alarme_fraude      AS \"Fraude\",\n       alarme_reflux      AS \"Reflux\",\n       alarme_pile_faible AS \"Pile\"\nFROM v_etat_compteurs\nORDER BY repere"
         }
       ],
       "options": {
@@ -286,12 +286,109 @@
         "defaults": {
           "custom": {
             "align": "auto",
+            "minWidth": 60,
             "cellOptions": {
               "type": "auto"
             }
           }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Repère"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Zone"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dernier relevé"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Silence"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "unit",
+                "value": "h"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "description",
+                "value": "Temps écoulé depuis le dernier relevé"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Index (m³)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Débit (L/h)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -326,8 +423,12 @@
                 }
               },
               {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
                 "id": "custom.width",
-                "value": 110
+                "value": 85
               }
             ]
           },
@@ -365,8 +466,12 @@
                 }
               },
               {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
                 "id": "custom.width",
-                "value": 110
+                "value": 85
               }
             ]
           },
@@ -404,15 +509,19 @@
                 }
               },
               {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
                 "id": "custom.width",
-                "value": 110
+                "value": 85
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Pile faible"
+              "options": "Pile"
             },
             "properties": [
               {
@@ -443,32 +552,12 @@
                 }
               },
               {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
                 "id": "custom.width",
-                "value": 110
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Index (m³)"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Dernier relevé"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "dateTimeAsLocal"
+                "value": 85
               }
             ]
           }

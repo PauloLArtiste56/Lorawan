@@ -100,7 +100,15 @@ ORDER BY 1;
 
 ## Alertes
 
-Dans **Alerting > Alert rules > New alert rule**, une règle par alerte,
+**Création automatique** : sur le serveur, `bash creer-alertes-grafana.sh`
+([`../tools/creer-alertes-grafana.sh`](../tools/creer-alertes-grafana.sh)).
+Le mot de passe admin de Grafana est demandé, il n'est stocké nulle part. Le
+script crée le dossier « Compteurs d'eau » et les quatre règles ci-dessous,
+évaluées chaque minute et modifiables ensuite dans l'interface ; relancé, il
+les met à jour. Vérifié contre une imitation de l'API de Grafana, pas
+encore contre le vrai serveur.
+
+À la main : **Alerting > Alert rules > New alert rule**, une règle par alerte,
 toutes sur la source PostgreSQL, requête au format **Table**. Chaque ligne
 devient une instance d'alerte étiquetée par le nom du compteur.
 
