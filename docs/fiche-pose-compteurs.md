@@ -13,7 +13,7 @@ intégrés au réseau LoRaWAN, car le devis exclut ce paramétrage.
 - **La position du compteur de Maupertuis** et **la compatibilité des
   compteurs Sferaco** avec le module : une fois posés, on ne les change plus.
 
-Tout le reste peut attendre notre retour : déclaration des modules,
+Tout le reste attendra notre retour : déclaration des modules,
 référentiel, Grafana, calage des index. Le cadran mécanique compte de toute
 façon, aucune consommation n'est perdue ; on perd seulement la courbe de
 décembre. Seule inconnue : un module qui n'a pas pu se connecter
@@ -58,14 +58,15 @@ réessaie-t-il seul (question 2) ?
 La correspondance entre numéros du devis et repères est déduite des zones.
 La corriger sur place si besoin.
 
-## Déclarer les modules dans ChirpStack (dès réception des clés)
+## Les clés reçues : les garder pour janvier
 
-L'équipe est en entreprise du 14/12 à début janvier : cette étape revient à
-qui reçoit les clés. Elle prend cinq minutes par module. L'application et
-le profil d'appareil sont déjà prêts.
+L'équipe est en entreprise du 14/12 à début janvier et déclarera les modules
+à son retour. D'ici là, il suffit de garder les clés reçues de Rihet et le
+relevé de pose, sans les recopier dans un document partagé.
 
-Sur le serveur, ChirpStack (`http://localhost:8080`), puis **Applications >
-Compteurs eau ECAM > Add device** :
+Pour mémoire, la déclaration d'un module dans ChirpStack
+(`http://localhost:8080`) se fait par **Applications > Compteurs eau ECAM >
+Add device** (application et profil à créer en janvier) :
 
 | Champ | Valeur |
 |---|---|
@@ -74,10 +75,8 @@ Compteurs eau ECAM > Add device** :
 | Join EUI | `E41E0A90000FFFFF` (commun aux modules standard) |
 | Device profile | `B METERS IWM-LR3` |
 
-**Submit**, puis onglet **OTAA keys** : coller l'**Application key**
-(AppKey) fournie par B METERS, **Submit**.
-
-Ne pas recopier les clés dans un document partagé.
+Puis onglet **OTAA keys** : l'**Application key** (AppKey) fournie par
+B METERS.
 
 ## Vérifier qu'un module émet
 
