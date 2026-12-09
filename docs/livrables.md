@@ -35,7 +35,7 @@ de données de consommation d'énergie.*
 | G3 | Planning et jalons | 🟢 fait | [`planning-180h.md`](planning-180h.md), [`seances.csv`](seances.csv) |
 | G4 | Répartition des rôles et responsabilités | 🟡 amorcé | Équipe de deux : Paul Thiboult et Lilian Grot |
 | G5 | Analyse des risques et plan d'actions | 🟡 amorcé | [`prompt-gantt.md`](prompt-gantt.md) (registre R1–R12), [`planning-180h.md`](planning-180h.md#chemin-critique) |
-| G6 | Suivi d'avancement : réunions, comptes rendus, indicateurs | 🟡 en cours | [`reunion-2026-09-17.md`](reunion-2026-09-17.md), [`reunion-2026-09-18.md`](reunion-2026-09-18.md), [`reunion-2026-11-03.md`](reunion-2026-11-03.md) |
+| G6 | Suivi d'avancement : réunions, comptes rendus, indicateurs | 🟡 en cours | [`reunion-2026-09-17.md`](reunion-2026-09-17.md), [`reunion-2026-09-18.md`](reunion-2026-09-18.md), [`reunion-2026-11-03.md`](reunion-2026-11-03.md), [`reunion-2026-12-08.md`](reunion-2026-12-08.md) |
 | G7 | Suivi des ressources : matériel, logiciels, budget, temps | ⏳ à faire | — |
 | G8 | Gestion des évolutions et des modifications | ⏳ à faire | — |
 | G9 | Rapport final de projet | ⏳ à faire | — |
