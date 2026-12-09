@@ -66,8 +66,8 @@ Dans Grafana, **Dashboards > New > Import**, déposer le fichier, choisir la
 source PostgreSQL de la base `propagation`, puis **Import**. Il contient
 trois compteurs en tête (en alarme, muets, suivis), le tableau d'état, les
 courbes d'index et de débit, et la liste des derniers relevés avec leurs
-alarmes en toutes lettres. Les requêtes ont été vérifiées sur une base
-d'essai.
+alarmes en toutes lettres. Importé et validé sur le serveur le 09/12 avec
+le simulateur.
 
 Pour le construire à la main, source de données : la même source
 PostgreSQL que le tableau de bord de propagation.
@@ -105,8 +105,8 @@ ORDER BY 1;
 Le mot de passe admin de Grafana est demandé, il n'est stocké nulle part. Le
 script crée le dossier « Compteurs d'eau » et les quatre règles ci-dessous,
 évaluées chaque minute et modifiables ensuite dans l'interface ; relancé, il
-les met à jour. Vérifié contre une imitation de l'API de Grafana, pas
-encore contre le vrai serveur.
+les met à jour. Validé sur le serveur le 09/12 : les quatre règles créées,
+« Fuite signalée par le module » déclenchée par le simulateur.
 
 À la main : **Alerting > Alert rules > New alert rule**, une règle par alerte,
 toutes sur la source PostgreSQL, requête au format **Table**. Chaque ligne
