@@ -1,17 +1,17 @@
 # Pose des compteurs : ce qu'il faut demander et relever
 
 À l'attention de Denys Boiteau, présent à la pose (devis Rihet n° 26DEC125).
-Nous ne serons pas sur place : sans les éléments ci-dessous, les modules ne
-pourront pas être intégrés au réseau LoRaWAN, car le devis exclut ce
-paramétrage.
+Nous ne serons pas sur place, ni disponibles avant janvier (période en
+entreprise) : sans les éléments ci-dessous, les modules ne pourront pas être
+intégrés au réseau LoRaWAN, car le devis exclut ce paramétrage.
 
 ## Avant la pose : à demander à Rihet
 
 1. **Les identifiants LoRaWAN de chaque module IWM-LR3 : DevEUI et AppKey.**
    B METERS les fournit sur demande, avec le numéro de série de chaque
    module. C'est le point bloquant : il faut les avoir **avant la pose**,
-   pour que nous déclarions les modules dans ChirpStack. Un module qui se
-   réveille sans être déclaré n'arrive pas à rejoindre le réseau.
+   pour déclarer les modules dans ChirpStack (voir plus bas). Un module qui
+   se réveille sans être déclaré n'arrive pas à rejoindre le réseau.
 2. **Ce que fait un module dont la connexion échoue** : réessaie-t-il seul,
    ou faut-il le réinitialiser (par NFC) ?
 3. **La référence exacte des compteurs Sferaco**, pour confirmer qu'ils sont
@@ -44,9 +44,46 @@ paramétrage.
 La correspondance entre numéros du devis et repères est déduite des zones.
 La corriger sur place si besoin.
 
-## Après la pose
+## Déclarer les modules dans ChirpStack (dès réception des clés)
 
-Nous envoyer le tableau et les photos. De notre côté, nous déclarons chaque
-module dans le référentiel des compteurs et nous vérifions dans ChirpStack
-qu'il émet. Puis, par une commande à distance, nous calons l'index du module
-sur celui du cadran.
+L'équipe est en entreprise du 14/12 à début janvier : cette étape revient à
+qui reçoit les clés. Elle prend cinq minutes par module. L'application et
+le profil d'appareil sont déjà prêts.
+
+Sur le serveur, ChirpStack (`http://localhost:8080`), puis **Applications >
+Compteurs eau ECAM > Add device** :
+
+| Champ | Valeur |
+|---|---|
+| Name | Le repère et le lieu, par exemple `SC2-cafeteria` |
+| Device EUI | Le DevEUI fourni par B METERS |
+| Join EUI | `E41E0A90000FFFFF` (commun aux modules standard) |
+| Device profile | `B METERS IWM-LR3` |
+
+**Submit**, puis onglet **OTAA keys** : coller l'**Application key**
+(AppKey) fournie par B METERS, **Submit**.
+
+Ne pas recopier les clés dans un document partagé.
+
+## Vérifier qu'un module émet
+
+- Dans ChirpStack, page de l'appareil, onglet **Events** : un **join**, puis
+  des **up** sur le FPort 1. Le premier relevé arrive dans les 20 minutes
+  qui suivent le réveil, les suivants toutes les 12 h.
+- Dans Grafana (`http://localhost:3000`), tableau de bord **Compteurs d'eau
+  ECAM** : le module apparaît sous « Inconnu » suivi de son DevEUI. C'est
+  normal, son nom sera ajouté en janvier, et il s'appliquera aussi aux
+  relevés déjà reçus.
+
+## Si les clés n'arrivent pas avant la pose
+
+Les modules se réveilleront sans pouvoir se connecter. La réponse à la
+question 2 dira s'ils réessaient seuls (il suffira alors de les déclarer
+plus tard) ou s'il faudra les réinitialiser par NFC. Le relevé du tableau
+ci-dessus reste indispensable dans les deux cas.
+
+## En janvier
+
+Nous déclarons chaque module dans le référentiel des compteurs (nom, lieu,
+index de pose), nous vérifions les relevés, puis nous calons l'index du
+module sur celui du cadran par une commande à distance.

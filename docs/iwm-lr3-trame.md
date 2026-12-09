@@ -93,9 +93,13 @@ pour le détail des paramètres de `SET_ALARM_PAR` : ne pas l'utiliser sans lui.
 - **Activation OTAA.** JoinEUI commun à tous les modules standard :
   `E41E0A90000FFFFF`. Le DevEUI et l'AppKey de chaque module sont **à
   demander à B METERS** à réception des modules.
-- **Les déclarer dans ChirpStack avant la pose.** Profil : EU868, OTAA,
-  classe A, LoRaWAN 1.0.1 d'après le manuel (la fiche LoRa Alliance indique
-  1.0.2 : à vérifier au premier join).
+- **Les déclarer dans ChirpStack avant la pose**, dans l'application
+  « Compteurs eau ECAM », avec le profil « B METERS IWM-LR3 » : EU868,
+  LoRaWAN 1.0.2 révision B (version certifiée d'après la fiche LoRa
+  Alliance ; le manuel cite 1.0.1, à revoir si le join échoue), OTAA,
+  classe A, intervalle attendu 43 200 s (12 h), codec
+  `decoders/iwm_lr3_decoder.js`. Procédure pas à pas :
+  [`fiche-pose-compteurs.md`](fiche-pose-compteurs.md).
 - Le module est livré endormi. Il se réveille **quand environ 5 L traversent
   le compteur** (5 tours de l'index tournant) : faire couler l'eau à la pose.
 - Retirer l'autocollant métallique de protection avant de clipser le module.
