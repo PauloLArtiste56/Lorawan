@@ -10,39 +10,30 @@ intégrés au réseau LoRaWAN, car le devis exclut ce paramétrage.
 - **Le relevé à la pose** (tableau ci-dessous) : deux compteurs sont en
   faux-plafond, accessibles facilement seulement pendant les travaux, avec
   l'échafaudage.
-- **La position du compteur de Maupertuis** et **la compatibilité des
-  compteurs Sferaco** avec le module : une fois posés, on ne les change plus.
+- **La position du compteur de Maupertuis** : une fois posé, on ne le
+  déplace plus.
 
 Tout le reste peut attendre notre retour : déclaration des modules (déjà
 possible, voir plus bas), référentiel, calage des index. Le cadran mécanique compte de toute
 façon, aucune consommation n'est perdue ; on perd seulement la courbe de
-décembre. Seule inconnue : un module qui n'a pas pu se connecter
-réessaie-t-il seul (question 2) ?
+décembre.
 
-## Avant la pose : à demander à Rihet
+## Avant la pose
 
-Demandé par mail le 09/12 (Paul Thiboult, Denys Boiteau en copie). Réponse
-du 10/12 : **les identifiants sont transmis avec le matériel**. Ils arriveront
-donc à la livraison, pendant notre absence : les récupérer avec les modules
-et vérifier qu'il y a bien, pour chaque module, l'AppKey en plus du DevEUI.
-Avec l'application et le profil déjà prêts, les modules peuvent être déclarés
-le jour même (voir plus bas).
+Les identifiants des modules sont transmis avec le matériel (réponse de
+Denys Boiteau du 10/12) : **les garder avec les modules** jusqu'à notre
+retour, sans les recopier dans un document partagé.
 
-1. **Les identifiants LoRaWAN de chaque module IWM-LR3 : DevEUI et AppKey.**
-   Fournis avec le matériel (réponse du 10/12). À confirmer : l'AppKey en
-   fait bien partie, pas seulement le DevEUI ou le numéro de série. Un module
-   qui se réveille sans être déclaré n'arrive pas à rejoindre le réseau.
-2. **Ce que fait un module dont la connexion échoue** : réessaie-t-il seul,
-   ou faut-il le réinitialiser (par NFC) ?
-3. **La référence exacte des compteurs Sferaco**, pour confirmer qu'ils sont
-   compatibles avec l'IWM-LR3 (compteurs B METERS à index inductif, gamme
-   « -I » : CPR-M3-I, GMDM-I, GMB-RP-I, GMB-I).
-4. **La période d'émission** : 12 h par défaut, réglable seulement par NFC.
-   Peut-on la passer à 1 h avant la pose, et avec quel outil ? Avec deux
-   relevés par jour, on ne voit pas la consommation de nuit zone par zone.
-5. **Le compteur n° 2 (Maupertuis)** doit être posé **en amont** de la
-   dérivation, pour mesurer le S1 et Maupertuis ensemble. Posé sur la seule
-   branche de Maupertuis, il ferait passer le S1 dans le résidu.
+Une seule vérification sur place : le **compteur n° 2 (Maupertuis)** doit
+être posé **en amont** de la dérivation, pour mesurer le S1 et Maupertuis
+ensemble. Posé sur la seule branche de Maupertuis, il ferait passer le S1
+dans le résidu.
+
+Les questions techniques restent à l'équipe, pour janvier, matériel en main :
+présence de l'AppKey dans les identifiants, période d'émission de 12 h
+réglable seulement par NFC (outil à trouver), comportement d'un module mis
+en service avant d'être déclaré (d'après le manuel, il continue d'essayer
+de se connecter).
 
 ## Pendant la pose : pour chaque module
 
@@ -95,15 +86,13 @@ Compteurs eau ECAM > Add device** :
   normal, son nom sera ajouté en janvier, et il s'appliquera aussi aux
   relevés déjà reçus.
 
-## Si les clés n'arrivent pas avant la pose
+## Si les modules ne sont pas déclarés le jour de la pose
 
-Les modules se réveilleront sans pouvoir se connecter. Le manuel B METERS
-ne prévoit pas d'abandon : dans son schéma des états (p. 2), un module en
-connexion n'en sort qu'une fois connecté, ou par une réinitialisation. Il
-devrait donc réessayer jusqu'à ce qu'on le déclare en janvier.
-
-Sans réponse de Rihet à la question 2, on laisse donc Rihet poser et clipser
-les modules normalement. Au pire, il faudra les réinitialiser par NFC en
+Ils se réveilleront sans pouvoir se connecter. Le manuel B METERS ne prévoit
+pas d'abandon : dans son schéma des états (p. 2), un module en connexion n'en
+sort qu'une fois connecté, ou par une réinitialisation. Il devrait donc
+réessayer jusqu'à ce qu'on le déclare en janvier. Rihet pose et clipse donc
+les modules normalement ; au pire, il faudra les réinitialiser par NFC en
 janvier. Le relevé du tableau ci-dessus reste indispensable dans tous les
 cas.
 
