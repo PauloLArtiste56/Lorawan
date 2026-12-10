@@ -268,11 +268,12 @@ au démarrage suivant si le PC était éteint. `sqlite3` permet de copier la
 base de Grafana proprement pendant qu'il tourne ; sans lui, le script fait
 une simple copie.
 
-Restaurer la base des relevés (pont arrêté pendant l'opération) :
+Restaurer la base des relevés (pont arrêté pendant l'opération ; `sh -c`
+car le fichier n'est lisible que par root) :
 
 ```bash
 sudo systemctl stop pont-lorawan
-sudo runuser -u postgres -- pg_restore --clean -d propagation < /var/backups/eau-ecam/AAAA-MM-JJ/propagation.dump
+sudo sh -c 'runuser -u postgres -- pg_restore --clean -d propagation < /var/backups/eau-ecam/AAAA-MM-JJ/propagation.dump'
 sudo systemctl start pont-lorawan
 ```
 
