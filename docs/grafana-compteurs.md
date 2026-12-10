@@ -173,6 +173,12 @@ Sans serveur SMTP, Grafana sait aussi prévenir sur Microsoft Teams (adresse
 de webhook d'un canal), Discord ou Telegram : même point de contact, autre
 intégration.
 
+Mis en place le 10/12 avec un compte Gmail personnel, pour l'essai : mail
+d'essai reçu, route `projet = eau-ecam` vers « Responsables eau », rappel
+toutes les 24 h. Le mot de passe d'application de ce compte est à révoquer
+après l'essai ; Grafana n'envoie alors plus de mails jusqu'à ce qu'un compte
+du projet ou le relais de l'ECAM le remplace dans `grafana.ini`.
+
 Destinataires et canal définitifs : à décider avec les encadrants.
 
 ## Essai avec le simulateur
