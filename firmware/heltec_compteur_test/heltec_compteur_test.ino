@@ -28,6 +28,8 @@ const uint8_t CONSO_MAX_L = 10;         // consommation par période : nulle une
 const uint8_t FUITE_L = 0;              // fuite simulée, ajoutée à chaque période (0 : pas de fuite)
 const uint32_t REFLUX_L = 0;            // compteur de reflux simulé, en litres (alarme au-delà de 20 L)
 const uint8_t ALARMES_FORCEES = 0x00;   // alarmes à ajouter pour un essai (bits ci-dessous), 0 : aucune
+const bool TOUR_DES_ALARMES = false;    // true : les 6 premiers relevés portent chacun une seule alarme,
+                                        // dans l'ordre des bits ci-dessous, puis plus aucune
 const bool AVEC_TEMPERATURE = false;    // true : trame de 15 octets avec la température
 const int16_t TEMPERATURE_DIXIEMES = 200;  // 20,0 °C
 
@@ -75,6 +77,7 @@ void os_getDevKey(u1_t* buf) { lireHexa(APP_KEY, buf, 16, false); }
 
 static uint32_t indexL = INDEX_DEPART_L;
 static uint8_t heuresDeFuite = 0;  // périodes consécutives avec au moins 3 L
+static uint8_t tourAlarmes = 0;    // relevés déjà envoyés pendant le tour des alarmes
 static uint8_t trame[15];
 static osjob_t tacheEnvoi;
 
@@ -140,6 +143,13 @@ static void envoyer(osjob_t* tache) {
   uint8_t alarmes = ALARMES_FORCEES;
   if (heuresDeFuite >= 12) alarmes |= ALARME_FUITE;
   if (REFLUX_L > 20) alarmes |= ALARME_REFLUX;
+
+  // Tour des alarmes : 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, une par relevé,
+  // pour voir dans quel champ le serveur range chacune.
+  if (TOUR_DES_ALARMES && tourAlarmes < 6) {
+    alarmes = 1 << tourAlarmes;
+    tourAlarmes++;
+  }
 
   size_t n = construireTrame(indexL, REFLUX_L, alarmes);
 

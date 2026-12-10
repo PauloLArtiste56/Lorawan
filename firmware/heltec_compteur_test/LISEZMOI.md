@@ -127,6 +127,7 @@ En tête du programme :
 | `FUITE_L` | Fuite ajoutée à chaque période. À 3 L ou plus, l'alarme de fuite se lève au bout de 12 périodes, comme sur le module au bout de 12 heures |
 | `REFLUX_L` | Compteur de reflux. Au-delà de 20 L, l'alarme de reflux se lève |
 | `ALARMES_FORCEES` | Alarmes ajoutées à chaque trame, par exemple `ALARME_DEMONTAGE` ou `ALARME_PILE_FAIBLE` |
+| `TOUR_DES_ALARMES` | À `true` : les 6 premiers relevés portent chacun une seule alarme (0x01, 0x02, 0x04, 0x08, 0x10, 0x20), puis plus aucune. Sert à voir dans quel champ µWiotys range chaque alarme |
 | `AVEC_TEMPERATURE`, `TEMPERATURE_DIXIEMES` | Trame de 15 octets avec la température |
 
 Le simulateur ne répond pas aux commandes descendantes du module.
