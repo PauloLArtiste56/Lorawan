@@ -111,7 +111,8 @@ script crée le dossier « Compteurs d'eau » et les quatre règles ci-dessous,
 ne crée que les alertes manquantes et laisse les autres telles qu'elles ont
 été réglées dans Grafana (`FORCER=1 bash creer-alertes-grafana.sh` revient
 aux réglages d'origine). Validé sur le serveur le 09/12 : les quatre règles créées,
-« Fuite signalée par le module » déclenchée par le simulateur.
+« Fuite signalée par le module » déclenchée par le simulateur. Le 10/12 : les dix alertes en place, pont mis à jour (passerelles et
+µWiotys), les trois passerelles suivies.
 
 À la main : **Alerting > Alert rules > New alert rule**, une règle par alerte,
 toutes sur la source PostgreSQL, requête au format **Table**. Chaque ligne
