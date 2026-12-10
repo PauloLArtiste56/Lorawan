@@ -133,8 +133,8 @@ et à corriger avant la mise en exploitation.
 
 ## Reste à vérifier
 
-1. Les deux DevEUI ci-dessus sont-ils aussi déclarés dans ChirpStack ? Si
-   oui, les deux serveurs répondent à leurs demandes de connexion.
+1. Vérifié le 10/12 : aucun des deux DevEUI n'est déclaré dans ChirpStack.
+   Chaque appareil n'a qu'un serveur de réseau, pas de conflit.
 2. Les onglets Applications et Gateway de l'administration.
 3. Pour Grafana, si les compteurs passent sur µWiotys : lire ses données en
    Modbus, ou passer sa sortie en MQTT (un seul protocole à la fois : la
