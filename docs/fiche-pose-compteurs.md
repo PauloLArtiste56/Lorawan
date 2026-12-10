@@ -21,14 +21,17 @@ réessaie-t-il seul (question 2) ?
 
 ## Avant la pose : à demander à Rihet
 
-Demandé par mail le 09/12 (Paul Thiboult, Denys Boiteau en copie). À relancer
-si Rihet n'a pas répondu.
+Demandé par mail le 09/12 (Paul Thiboult, Denys Boiteau en copie). Réponse
+du 10/12 : **les identifiants sont transmis avec le matériel**. Ils arriveront
+donc à la livraison, pendant notre absence : les récupérer avec les modules
+et vérifier qu'il y a bien, pour chaque module, l'AppKey en plus du DevEUI.
+Avec l'application et le profil déjà prêts, les modules peuvent être déclarés
+le jour même (voir plus bas).
 
 1. **Les identifiants LoRaWAN de chaque module IWM-LR3 : DevEUI et AppKey.**
-   B METERS les fournit sur demande, avec le numéro de série de chaque
-   module. C'est le point bloquant : il faut les avoir **avant la pose**,
-   pour déclarer les modules dans ChirpStack (voir plus bas). Un module qui
-   se réveille sans être déclaré n'arrive pas à rejoindre le réseau.
+   Fournis avec le matériel (réponse du 10/12). À confirmer : l'AppKey en
+   fait bien partie, pas seulement le DevEUI ou le numéro de série. Un module
+   qui se réveille sans être déclaré n'arrive pas à rejoindre le réseau.
 2. **Ce que fait un module dont la connexion échoue** : réessaie-t-il seul,
    ou faut-il le réinitialiser (par NFC) ?
 3. **La référence exacte des compteurs Sferaco**, pour confirmer qu'ils sont
