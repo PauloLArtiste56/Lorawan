@@ -206,10 +206,35 @@ reçoit. Un message (le premier, abrégé) :
 | `volume` | 123461 à 123517 | `index_l` | identique sur les 7 trames |
 | `inverse_volume` | 0 | `reverse_l` | identique |
 | `unit_volume`, `unit_inverse_volume` | "0" | VIF 0x13 (litre) | code d'unité, sans doute « litre », à confirmer |
-| `channelA` à `channelF_currentState` | 0 | les six bits d'alarme | six champs pour six alarmes : correspondance à confirmer en forçant une alarme |
-| `device_battery_percent` | "100" | bit « pile faible » | déduit de l'alarme, pas une mesure |
+| `channelA` à `channelF_currentState` | 0 ou 1 | les six bits d'alarme | une voie par bit, dans l'ordre (tableau suivant) |
+| `device_battery_percent` | "100" ou "0" | bit « pile faible » | "0" quand l'alarme pile faible est levée, "100" sinon : pas une mesure |
 | `timestamp` | 1796915059 | horodatage | secondes depuis 1970 : 10/12 à 16:04:19 |
 | `RSSI`, `SNR` | -104, 8 | `mesures_radio` | ceux de la **première passerelle de la liste**, pas de la meilleure |
+
+**Voies d'alarme** (essai du 10/12, réglage `TOUR_DES_ALARMES` du Heltec :
+une seule alarme par relevé, six relevés de suite) :
+
+| Bit de l'octet d'alarmes | Alarme | Champ µWiotys |
+|---|---|---|
+| 0x01 | aimant (fraude magnétique) | `channelA_currentState` (déduit : message non capté, voir ci-dessous) |
+| 0x02 | démontage | `channelB_currentState` |
+| 0x04 | fraude capteur | `channelC_currentState` |
+| 0x08 | fuite | `channelD_currentState` |
+| 0x10 | reflux | `channelE_currentState` |
+| 0x20 | pile faible | `channelF_currentState`, et `device_battery_percent` passe à "0" |
+
+Chaque voie vaut 1 seulement pour son bit, les autres restent à 0. Le
+message 0x01 est arrivé avant le lancement de `mosquitto_sub` : la voie A
+est déduite de l'ordre des cinq autres. Grafana a bien affiché les six
+alarmes (magnétique, démontage, fraude capteur, fuite, reflux, pile
+faible), décodées par le pont depuis la trame brute. µWiotys recopie l'état
+de chaque trame : sur le vrai module, les alarmes autres que la fuite
+restent levées jusqu'à la commande de remise à zéro, les voies resteront
+donc à 1 jusque-là.
+
+Colonne « Passerelles » de Grafana : vide pour les relevés venus de
+µWiotys. Ses messages ne disent pas quelle passerelle a reçu la trame (un
+seul RSSI, voir plus haut).
 
 Pas de température : le Heltec envoie la trame courte (13 octets). Le pont
 n'utilise que `deveui`, `timestamp`, `uplink_fcnt` et `payload`, qu'il
@@ -279,5 +304,5 @@ et à corriger avant la mise en exploitation.
    µWiotys »).
 4. Ce que lit `10.100.1.4`, et les flux Node-RED (`http://localhost:1880`).
 5. Fait le 10/12 : Heltec déclaré dans µWiotys avec le produit « B-METERS:
-   IWM-LR3 », décodage identique au nôtre. Reste à confirmer la
-   correspondance des voies A à F avec les alarmes, en forçant une alarme.
+   IWM-LR3 », décodage identique au nôtre, voies d'alarme A à F relevées
+   (voir « Voies d'alarme »). Utile à qui lit le Modbus (la GTB).
