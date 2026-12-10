@@ -114,10 +114,18 @@ devient une instance d'alerte étiquetée par le nom du compteur.
 
 | Alerte | Requête | Condition | Conduite à tenir |
 |---|---|---|---|
-| Fuite signalée par le module | `SELECT compteur, CASE WHEN alarme_fuite THEN 1 ELSE 0 END AS valeur FROM v_etat_compteurs` | au-dessus de 0 | Vérifier la zone sur place, fermer sa vanne si la fuite est confirmée, prévenir le responsable du bâtiment. Remettre l'alarme à zéro (commande `SET_ALARM_DATA`) une fois réparée |
-| Fraude ou démontage | idem avec `alarme_fraude` | au-dessus de 0 | Vérifier que le module est en place et que rien n'est collé dessus |
+| Fuite signalée par le module | `SELECT compteur, CASE WHEN alarme_fuite THEN 1 ELSE 0 END AS valeur FROM v_etat_compteurs` | au-dessus de 0 | Vérifier la zone sur place, fermer sa vanne si la fuite est confirmée, prévenir le responsable du bâtiment. Rien à remettre à zéro : le module lève l'alarme dès que l'écoulement s'arrête |
+| Fraude ou démontage | idem avec `alarme_fraude` | au-dessus de 0 | Vérifier que le module est en place et que rien n'est collé dessus, puis remettre l'alarme à zéro (voir ci-dessous) |
 | Pile faible | idem avec `alarme_pile_faible` | au-dessus de 0 | Planifier le remplacement du module |
 | Compteur muet | `SELECT compteur, heures_sans_releve AS valeur FROM v_etat_compteurs` | au-dessus de 25 | Deux relevés de 12 h manqués : vérifier les passerelles, puis le module |
+
+**Remise à zéro d'une alarme du module.** L'alarme de fuite retombe seule
+quand l'écoulement s'arrête. Les autres (démontage, fraude magnétique ou
+capteur, reflux) restent dans chaque relevé jusqu'à leur remise à zéro :
+dans ChirpStack, page du compteur, onglet **Queue**, FPort `1`, trame
+hexadécimale `29000000050400000000` (commande `SET_ALARM_DATA` du manuel),
+**Enqueue**. Le module la reçoit après son relevé suivant (classe A), donc
+jusqu'à 12 h plus tard ; l'alerte Grafana se résout au relevé d'après.
 
 Évaluation toutes les minutes. Résumé de l'alerte :
 `Alarme sur {{ $labels.compteur }}`.

@@ -53,8 +53,9 @@ Exemple du manuel :
 | 4 | Reflux | Plus de 20 L à contresens |
 | 5 | Pile faible | Tension sous le seuil (2 200 mV par défaut) sur 5 mesures de suite |
 
-Une alarme levée reste dans chaque relevé jusqu'à sa remise à zéro par NFC
-ou par la commande `SET_ALARM_DATA`.
+L'alarme de fuite retombe seule quand l'écoulement s'arrête. Les autres
+restent dans chaque relevé jusqu'à leur remise à zéro par NFC ou par la
+commande `SET_ALARM_DATA` (trame `29000000050400000000`, port 1).
 
 ## Commandes descendantes (p. 11 à 21)
 

@@ -135,14 +135,16 @@ REGLES = [
         "compteur-fuite", "Fuite signalée par le module", alarme("alarme_fuite"), 0,
         "Fuite signalée par {{ $labels.compteur }}",
         "Au moins 3 L/h pendant 12 h. Vérifier la zone sur place, fermer sa vanne si la "
-        "fuite est confirmée, prévenir le responsable du bâtiment. Une fois réparée, "
-        "remettre l'alarme du module à zéro (commande SET_ALARM_DATA).",
+        "fuite est confirmée, prévenir le responsable du bâtiment. Rien à remettre à "
+        "zéro : le module lève l'alarme dès que l'écoulement s'arrête.",
     ),
     regle(
         "compteur-fraude", "Fraude ou démontage", alarme("alarme_fraude"), 0,
         "Fraude ou démontage sur {{ $labels.compteur }}",
         "Module retiré, aimant ou objet sur le capteur. Vérifier que le module est en "
-        "place et que rien n'est collé dessus.",
+        "place et que rien n'est collé dessus. Cette alarme reste levée : une fois la "
+        "cause réglée, dans ChirpStack, page du compteur, onglet Queue, envoyer sur le "
+        "FPort 1 la trame hexadécimale 29000000050400000000.",
     ),
     regle(
         "compteur-pile", "Pile faible", alarme("alarme_pile_faible"), 0,
