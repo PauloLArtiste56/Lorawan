@@ -91,12 +91,18 @@ e70 d'un coup.**
 encore déclarées. µWiotys entend donc les trois passerelles, comme
 ChirpStack.
 
-**Environnements** (les applications) : « Capteurs qualité d'air » et
-« TestDenysIntégration ». Les deux appareils déclarés s'y trouvent.
+**Environnements** (les applications) et leurs appareils :
+
+| Environnement | Appareil | DevEUI | Produit | Dernière trame |
+|---|---|---|---|---|
+| TestDenysIntégration | testDeviceDenys | `3d262176b39c09e6` | B-METERS: HYDRODIGIT-S1 | jamais |
+| Capteurs qualité d'air | Milesigth | `24e124710e312692` | MILESIGHT: EM300-TH | 30/09/2026 |
 
 **Catalogue de produits** : environ 105 profils d'appareils (11 pages),
-classés par fabricant, plus un profil « CUSTOM: uWiotys ». L'IWM-LR3 reste
-à chercher (B METERS, après ADEUNIS).
+classés par fabricant, plus un profil « CUSTOM: uWiotys ». **L'IWM-LR3 y
+figure : « B-METERS: IWM-LR3 »** (EU868, LoRaWAN 1.0.4), ainsi que le
+HYDRODIGIT-S1 du même fabricant. µWiotys décode donc nativement le module
+retenu : c'était la question du compte rendu du 08/12.
 
 **Sortie des données** : un seul serveur de protocole à la fois, ici
 **Modbus TCP** sur le port 502 de la e6b. C'est par là que µWiotys livre
@@ -127,12 +133,13 @@ et à corriger avant la mise en exploitation.
 
 ## Reste à vérifier
 
-1. Le catalogue de produits : l'IWM-LR3 y figure-t-il ?
-2. Les deux appareils déclarés, dans les environnements : leur DevEUI. S'ils
-   sont aussi déclarés dans ChirpStack, les deux serveurs répondent à leurs
-   demandes de connexion.
-3. Les onglets Applications et Gateway de l'administration.
-4. Pour Grafana, si les compteurs passent sur µWiotys : lire ses données en
+1. Les deux DevEUI ci-dessus sont-ils aussi déclarés dans ChirpStack ? Si
+   oui, les deux serveurs répondent à leurs demandes de connexion.
+2. Les onglets Applications et Gateway de l'administration.
+3. Pour Grafana, si les compteurs passent sur µWiotys : lire ses données en
    Modbus, ou passer sa sortie en MQTT (un seul protocole à la fois : la
    sortie Modbus s'arrêterait).
-5. Ce que lit `10.100.1.4`, et les flux Node-RED (`http://localhost:1880`).
+4. Ce que lit `10.100.1.4`, et les flux Node-RED (`http://localhost:1880`).
+5. Essai proposé, avec l'accord de Denys Boiteau : désactiver le Heltec dans
+   ChirpStack et le déclarer dans µWiotys avec le produit « B-METERS:
+   IWM-LR3 », pour vérifier le décodage de bout en bout.
