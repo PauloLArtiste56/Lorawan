@@ -104,9 +104,16 @@ figure : « B-METERS: IWM-LR3 »** (EU868, LoRaWAN 1.0.4), ainsi que le
 HYDRODIGIT-S1 du même fabricant. µWiotys décode donc nativement le module
 retenu : c'était la question du compte rendu du 08/12.
 
-**Sortie des données** : un seul serveur de protocole à la fois, ici
-**Modbus TCP** sur le port 502 de la e6b. C'est par là que µWiotys livre
-les données décodées (à la GTB ?).
+**Sortie des données** : un seul serveur de protocole à la fois (Modbus,
+BACnet, OPC-UA ou aucun), ici **Modbus TCP** sur le port 502 de la e6b, sans
+traduction de registres (table par défaut, chaque appareil repéré par son
+« Protocol Id »). C'est par là que µWiotys livre les données décodées (à la
+GTB ?).
+
+En plus de ce serveur, l'onglet **Administration > Applications** propose
+deux **clients** qui envoient les données décodées : **HTTP** (adresse et
+en-têtes) et **MQTT**, chacun avec sa « traduction », tous deux désactivés
+le 10/12. Ils fonctionnent en parallèle du Modbus.
 
 ## Ce que ça change pour l'inversion
 
@@ -148,6 +155,12 @@ et à corriger avant la mise en exploitation.
    Remarque : la e67 reçoit des ordres `command/config` ; ChirpStack et
    µWiotys gèrent tous deux les mêmes passerelles, avec le même plan de
    fréquences EU868 à ce jour.
+   **Piste la plus simple, apparue ensuite** : activer le client MQTT de
+   µWiotys vers notre broker (`10.100.1.251:1883`). Les relevés arrivent
+   alors au fil de l'eau, à la seconde près, alarmes comprises, sans couper
+   le Modbus ; le pont les range dans `releves` (format des messages à
+   relever au premier envoi). À décider avec Denys Boiteau, puisque c'est
+   un réglage de µWiotys.
 4. Ce que lit `10.100.1.4`, et les flux Node-RED (`http://localhost:1880`).
 5. Essai proposé, avec l'accord de Denys Boiteau : désactiver le Heltec dans
    ChirpStack et le déclarer dans µWiotys avec le produit « B-METERS:
