@@ -111,3 +111,29 @@ SELECT COALESCE(c.repere, d.repere)                 AS repere,
 FROM compteurs c
 FULL JOIN dernier d ON d.dev_eui = c.dev_eui
 WHERE c.actif IS DISTINCT FROM false;
+
+-- Passerelles : la date du dernier message d'état de chacune, mise à jour par
+-- le pont (sujet eu868/gateway/<id>/event/stats, toutes les 30 s environ).
+-- Une passerelle inconnue est ajoutée d'office, sous son identifiant.
+CREATE TABLE IF NOT EXISTS passerelles (
+    gateway_id    TEXT PRIMARY KEY,
+    nom           TEXT,
+    emplacement   TEXT,
+    derniere_vue  TIMESTAMPTZ,
+    actif         BOOLEAN NOT NULL DEFAULT true   -- false : passerelle retirée, plus surveillée
+);
+
+INSERT INTO passerelles (gateway_id, nom, emplacement) VALUES
+    ('7276ff0039090e67', 'e67', 'A04-A, derrière le bar'),
+    ('7276ff0039090e6b', 'e6b', 'Salle S307'),
+    ('7276ff0039090e70', 'e70', 'Toit de l''auditorium Jean Robieux')
+ON CONFLICT (gateway_id) DO NOTHING;
+
+CREATE OR REPLACE VIEW v_etat_passerelles AS
+SELECT COALESCE(nom, gateway_id)                                         AS passerelle,
+       emplacement,
+       derniere_vue,
+       ROUND((EXTRACT(EPOCH FROM now() - derniere_vue) / 60.0)::numeric, 1) AS minutes_sans_nouvelles,
+       gateway_id
+FROM passerelles
+WHERE actif;

@@ -21,6 +21,7 @@ risque.
 | `releves` | Une ligne par relevé : date, module, index en litres, reflux, octet d'alarmes, température, nombre de passerelles |
 | `v_releves` | Les relevés avec le nom du compteur à la place du DevEUI, la consommation et le débit moyen depuis le relevé précédent, chaque alarme en clair |
 | `v_etat_compteurs` | Une ligne par compteur : dernier relevé, heures sans relevé, index, alarmes. C'est la vue des alertes |
+| `passerelles`, `v_etat_passerelles` | Les trois passerelles, nommées, et l'heure de leur dernier message d'état, notée par le pont toutes les 30 s environ ; une passerelle inconnue est ajoutée d'office |
 
 Un module absent du référentiel est enregistré quand même et apparaît sous
 le nom « Inconnu » suivi de son DevEUI. Un index qui recule (module
@@ -65,8 +66,9 @@ d'enregistrer les mesures radio.
 Dans Grafana, **Dashboards > New > Import**, déposer le fichier, choisir la
 source PostgreSQL de la base `propagation`, puis **Import**. Il contient
 trois compteurs en tête (en alarme, muets, suivis), le tableau d'état, les
-courbes d'index et de débit, et la liste des derniers relevés avec leurs
-alarmes en toutes lettres. Importé et validé sur le serveur le 09/12 avec
+courbes d'index et de débit, la liste des derniers relevés avec leurs
+alarmes en toutes lettres, et l'état des passerelles (rouge après 10 minutes
+de silence). Importé et validé sur le serveur le 09/12 avec
 le simulateur.
 
 Pour le construire à la main, source de données : la même source
@@ -122,6 +124,10 @@ devient une instance d'alerte étiquetée par le nom du compteur.
 | Compteur muet | `SELECT compteur, heures_sans_releve AS valeur FROM v_etat_compteurs` | au-dessus de 25 | Deux relevés de 12 h manqués : vérifier les passerelles, puis le module |
 | Fuite continue (calculée par Grafana) | `SELECT compteur, MIN(debit_moyen_lh) AS valeur FROM v_releves WHERE $__timeFilter(horodatage) AND debit_moyen_lh IS NOT NULL GROUP BY compteur HAVING count(*) >= 3`, plage de 12 h | au-dessus de 3 (L/h) | Le débit n'est jamais retombé sous 3 L/h en 12 h : même conduite que la fuite signalée par le module. Il faut au moins trois relevés sur la plage : avec un relevé toutes les 12 h, l'alerte se tait |
 | Débit anormal | `SELECT compteur, COALESCE(debit_moyen_lh, 0) AS valeur FROM v_etat_compteurs` | au-dessus de 1000 (L/h) | Grosse fuite ou rupture possible : vérifier la zone sans attendre, fermer sa vanne |
+| Reflux | idem avec `alarme_reflux` | au-dessus de 0 | Plus de 20 L à contresens : vérifier le sens de pose et le clapet, puis remettre l'alarme à zéro |
+| Consommation de nuit | somme de `conso_l` des relevés pris entre 1 h et 5 h (heure de Paris) dans les dernières 24 h, au moins trois relevés | au-dessus de 20 (L) | Le bâtiment est vide : fuite probable, vérifier la zone le matin. Silencieuse avec un relevé toutes les 12 h |
+| Bilan incohérent | sur 24 h, consommation des sous-compteurs (`SC%`) moins celle du compteur général (`CG`) | au-dessus de 100 (L) | Impossible en principe : vérifier les relevés, les index de pose et le sens de montage. Silencieuse tant que le compteur général n'a pas deux relevés |
+| Passerelle hors ligne | `SELECT passerelle, COALESCE(minutes_sans_nouvelles, 9999) AS valeur FROM v_etat_passerelles` | au-dessus de 10 (minutes) | Vérifier l'alimentation et le réseau de la passerelle ; pour la e6b et la e70, aussi la machine de µWiotys (10.100.1.6) par laquelle elles passent |
 
 **Remise à zéro d'une alarme du module.** L'alarme de fuite retombe seule
 quand l'écoulement s'arrête. Les autres (démontage, fraude magnétique ou
@@ -151,6 +157,7 @@ partager le compte admin.
 |---|---|
 | Seuil d'une alerte (par exemple les heures sans relevé avant « compteur muet ») | **Alert rules**, l'alerte, **Edit**, bloc **Threshold** |
 | Durée surveillée par « Fuite continue » (12 h par défaut) | même page, plage de temps de la requête **A** (« 12h to now ») |
+| Créneau de « Consommation de nuit » (1 h à 5 h par défaut) | même page, les heures `'01:00'` et `'05:00'` dans la requête **A** |
 | Durée pendant laquelle la condition doit tenir avant l'alerte | même page, **Pending period** |
 | Fréquence d'évaluation | même page, groupe « compteurs », **Evaluation interval** |
 | Texte du mail (résumé, conduite à tenir) | même page, **Summary** et **Description** |
@@ -248,5 +255,9 @@ en rouge et l'alerte « Fuite signalée par le module » se déclenche. Remettre
 - Avec un relevé toutes les 12 h, `debit_moyen_lh` est une moyenne sur 12 h :
   il ne montre pas le minimum nocturne. La détection de fuite repose alors
   sur l'alarme du module.
-- L'alerte « bilan incohérent » (somme des sous-compteurs supérieure au
-  compteur général) attend la télérelève du compteur général.
+- L'alerte « bilan incohérent » ne parlera qu'avec la télérelève du compteur
+  général, déclaré dans `compteurs` sous le repère `CG`. Les relevés des
+  compteurs ne tombent pas aux mêmes heures : son seuil de 100 L absorbe ce
+  décalage, à ajuster.
+- « Consommation de nuit » et « Fuite continue » ne parlent qu'avec un relevé
+  par heure ; avec la période par défaut de 12 h, elles se taisent.

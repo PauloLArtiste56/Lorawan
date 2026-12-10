@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Crée dans Grafana les alertes des compteurs d'eau décrites dans
-# docs/grafana-compteurs.md : fuite signalée par le module, fraude ou
-# démontage, pile faible, compteur muet, fuite continue et débit anormal
-# (ces deux dernières calculées par Grafana, seuils réglables). Elles sont
-# rangées dans le dossier « Compteurs d'eau » et restent modifiables dans
-# l'interface.
+# docs/grafana-compteurs.md. Alarmes du module : fuite, fraude ou démontage,
+# pile faible, reflux. Calculées par Grafana, seuils réglables : compteur
+# muet, fuite continue, débit anormal, consommation de nuit, bilan
+# incohérent, passerelle hors ligne. Elles sont rangées dans le dossier
+# « Compteurs d'eau » et restent modifiables dans l'interface.
 #
 # Usage, sur le serveur :  bash creer-alertes-grafana.sh
 # Le mot de passe du compte admin de Grafana est demandé, il n'est stocké
@@ -195,6 +195,61 @@ REGLES = [
         "rupture possible. Vérifier la zone sans attendre, fermer sa vanne. Seuil en L/h "
         "réglable dans Grafana (bloc Threshold), 1000 L/h par défaut, à ajuster selon la "
         "consommation normale de chaque zone.",
+    ),
+    regle(
+        "compteur-reflux", "Reflux", alarme("alarme_reflux"), 0,
+        "Reflux sur {{ $labels.compteur }}",
+        "Plus de 20 L ont traversé le compteur à contresens : compteur posé à l'envers, "
+        "retour d'eau ou clapet défaillant. Vérifier le sens de pose et le clapet. Cette "
+        "alarme reste levée : une fois la cause réglée, dans ChirpStack, page du compteur, "
+        "onglet Queue, envoyer sur le FPort 1 la trame hexadécimale 29000000050400000000.",
+    ),
+    # Litres consommés entre 1 h et 5 h (heure de Paris) la nuit dernière.
+    # Plage horaire dans la requête, seuil en litres dans le bloc Threshold.
+    # Il faut au moins 3 relevés dans le créneau : avec un relevé toutes les
+    # 12 h, l'alerte se tait.
+    regle(
+        "compteur-nuit", "Consommation de nuit",
+        "SELECT compteur, SUM(conso_l) AS valeur FROM v_releves "
+        "WHERE horodatage > now() - interval '24 hours' "
+        "AND (horodatage AT TIME ZONE 'Europe/Paris')::time BETWEEN '01:00' AND '05:00' "
+        "AND conso_l IS NOT NULL GROUP BY compteur HAVING count(*) >= 3",
+        20,
+        "Consommation de nuit sur {{ $labels.compteur }}",
+        "Plus de 20 L consommés entre 1 h et 5 h, quand le bâtiment est vide : fuite "
+        "probable. Vérifier la zone le matin. Réglages dans Grafana : seuil en litres "
+        "(bloc Threshold), créneau horaire dans la requête A. Il faut au moins trois "
+        "relevés dans le créneau, donc un relevé par heure.",
+        plage_s=24 * 3600,
+    ),
+    # Somme des sous-compteurs moins le compteur général sur 24 h, en litres.
+    # Se tait tant que le compteur général (repère CG) n'a pas deux relevés.
+    regle(
+        "compteur-bilan", "Bilan incohérent",
+        "SELECT 'Bilan des sous-compteurs' AS compteur, "
+        "COALESCE(SUM(conso_l) FILTER (WHERE repere LIKE 'SC%'), 0) "
+        "- SUM(conso_l) FILTER (WHERE repere = 'CG') AS valeur "
+        "FROM v_releves WHERE horodatage > now() - interval '24 hours' "
+        "HAVING count(conso_l) FILTER (WHERE repere = 'CG') >= 2",
+        100,
+        "Les sous-compteurs dépassent le compteur général",
+        "Sur 24 h, la somme des sous-compteurs dépasse la consommation du compteur "
+        "général de plus de 100 L, ce qui est impossible. Vérifier les derniers relevés, "
+        "l'index de pose de chaque compteur et leur sens de montage. Seuil en litres "
+        "réglable dans Grafana (bloc Threshold), pour absorber le décalage entre les "
+        "heures de relevé.",
+        plage_s=24 * 3600,
+    ),
+    regle(
+        "passerelle-hors-ligne", "Passerelle hors ligne",
+        "SELECT passerelle, COALESCE(minutes_sans_nouvelles, 9999) AS valeur "
+        "FROM v_etat_passerelles",
+        10,
+        "Passerelle {{ $labels.passerelle }} hors ligne",
+        "Aucun message d'état de la passerelle depuis plus de 10 minutes. Vérifier son "
+        "alimentation et son câble réseau, puis sa page dans ChirpStack. Pour la e6b et "
+        "la e70, vérifier aussi la machine de µWiotys (10.100.1.6), par laquelle elles "
+        "passent. Seuil en minutes réglable dans Grafana (bloc Threshold).",
     ),
 ]
 

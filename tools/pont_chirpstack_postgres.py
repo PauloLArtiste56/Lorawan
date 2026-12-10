@@ -8,11 +8,12 @@
   permet de tracer une courbe de RSSI par passerelle, là où ChirpStack ne
   montre que la meilleure ;
 - dans `releves`, une ligne par relevé de compteur, à partir des valeurs
-  décodées par le codec du profil ChirpStack (champ `object`). Tables et vues :
-  tools/compteurs.sql.
+  décodées par le codec du profil ChirpStack (champ `object`) ;
+- dans `passerelles`, l'heure du dernier message d'état de chaque passerelle,
+  pour l'alerte « passerelle hors ligne ». Tables et vues : tools/compteurs.sql.
 
-Si la table `releves` n'existe pas encore, le relevé est signalé et ignoré :
-les mesures radio continuent d'être enregistrées.
+Si la table `releves` ou `passerelles` n'existe pas encore, le pont le signale
+et continue d'enregistrer les mesures radio.
 """
 
 import json
@@ -26,6 +27,10 @@ import psycopg2
 MQTT_HOTE = "localhost"
 MQTT_PORT = 1883
 MQTT_TOPIC = "application/+/device/+/event/up"
+# Messages d'état des passerelles, publiés toutes les 30 s environ. Leur
+# contenu (binaire) n'est pas lu : le sujet porte l'identifiant de la
+# passerelle, et l'heure d'arrivée suffit.
+MQTT_TOPIC_ETATS = "eu868/gateway/+/event/stats"
 
 BASE = {
     "host": "localhost",
@@ -63,6 +68,35 @@ BITS_ALARMES = {
     "reverse_flow": 0x10,
     "low_battery": 0x20,
 }
+
+
+MISE_A_JOUR_PASSERELLE = """
+INSERT INTO passerelles (gateway_id, derniere_vue) VALUES (%s, now())
+ON CONFLICT (gateway_id) DO UPDATE SET derniere_vue = EXCLUDED.derniere_vue
+"""
+
+# Les états arrivent toutes les 30 s : une table manquante n'est signalée
+# qu'une fois, pour ne pas remplir le journal.
+_table_passerelles_signalee = False
+
+
+def passerelle_de(sujet):
+    """L'identifiant de la passerelle d'un message d'état, sinon None."""
+    morceaux = sujet.split("/")
+    if len(morceaux) == 5 and morceaux[1] == "gateway" and morceaux[3:] == ["event", "stats"]:
+        return morceaux[2]
+    return None
+
+
+def noter_passerelle(cnx, gateway_id):
+    global _table_passerelles_signalee
+    try:
+        with cnx, cnx.cursor() as curseur:
+            curseur.execute(MISE_A_JOUR_PASSERELLE, (gateway_id,))
+    except psycopg2.Error as erreur:
+        if not _table_passerelles_signalee:
+            print(f"état de passerelle non enregistré : {erreur}".strip(), file=sys.stderr, flush=True)
+            _table_passerelles_signalee = True
 
 
 def emplacement_courant():
@@ -136,6 +170,11 @@ def enregistrer_releve(cnx, releve):
 
 
 def sur_message(client, donnees, message):
+    passerelle = passerelle_de(message.topic)
+    if passerelle:
+        noter_passerelle(donnees["cnx"], passerelle)
+        return
+
     try:
         trame = json.loads(message.payload)
     except json.JSONDecodeError:
@@ -169,8 +208,8 @@ def main():
     client = mqtt.Client(userdata={"cnx": cnx})
     client.on_message = sur_message
     client.connect(MQTT_HOTE, MQTT_PORT, 60)
-    client.subscribe(MQTT_TOPIC)
-    print(f"abonné à {MQTT_TOPIC}, en attente de trames", flush=True)
+    client.subscribe([(MQTT_TOPIC, 0), (MQTT_TOPIC_ETATS, 0)])
+    print(f"abonné à {MQTT_TOPIC} et {MQTT_TOPIC_ETATS}, en attente de trames", flush=True)
     client.loop_forever()
 
 
