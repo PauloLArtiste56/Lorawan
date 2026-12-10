@@ -29,21 +29,43 @@ en parallèle de ChirpStack, et une passerelle reliée au broker de µWiotys est
 aussi vue par ChirpStack. Le lien n'est donc pas « ChirpStack décode puis
 pousse vers µWiotys » : les deux reçoivent les mêmes trames brutes.
 
-## Connexions MQTT observées
+## Chemin réel des trames
 
-| Machine | Rôle supposé |
+Relevés du 10/12 : journal de Mosquitto, capture du trafic, écoute de
+`eu868/gateway/+/event/+` pendant 70 s.
+
+| Machine | Ce qu'elle fait |
 |---|---|
-| `127.0.0.1` : chirpstack, chirpstack-gateway-bridge, node-red, notre pont (python3) | Services du serveur |
-| `10.100.1.4` et `10.100.1.5`, clients de notre broker | Passerelles qui publient leurs trames en MQTT (à confirmer) |
-| `10.100.1.6`, broker distant | µWiotys |
+| `10.100.1.5` | Passerelle **e67** (A04-A) : se connecte à notre broker sous son EUI et y publie ses trames |
+| `10.100.1.4` | Client de notre broker sous un nom aléatoire, sans rien publier : une **application** qui lit des données, à identifier |
+| `10.100.1.6` | Broker de **µWiotys** : les passerelles **e6b** (S307) et **e70** (toit) y publient leurs trames, qui arrivent à ChirpStack par le pont |
+| Port UDP 1700 | Aucun trafic : aucune passerelle n'utilise le protocole UDP |
 
-**Node-RED** tourne aussi sur le serveur (port 1880) et lit le MQTT : son rôle
-reste à voir.
+```
+e67 ──────────────► Mosquitto (serveur) ──► ChirpStack, pont vers les bases, Node-RED
+                        ▲   │
+                        │   │ pont MQTT eu868/# dans les deux sens
+                        │   ▼
+e6b, e70 ─────────► broker µWiotys (10.100.1.6) ──► µWiotys
+```
+
+Les deux serveurs de réseau voient donc les trames des trois passerelles.
+Sur 70 s : e70 9 trames et 3 états, e6b 1 trame et 2 états, e67 2 états.
+
+Fragilité : si la machine `10.100.1.6` s'arrête, ChirpStack ne reçoit plus
+que la e67. Le SC1, le SC3 et le CG, couverts par la e6b ou la e70, seraient
+perdus, de même que les capteurs des autres projets.
+
+Les connexions de `10.100.1.4` et `10.100.1.5` sont recréées toutes les
+38 minutes environ, avec une régularité d'horloge : quelques trames peuvent
+se perdre à chaque fois. Cause à chercher (équipement réseau ?).
 
 ## Ce que ça change pour l'inversion
 
-Si µWiotys sait jouer le rôle de serveur de réseau à partir de ces trames
-brutes, il n'y a **pas besoin de toucher aux passerelles** : les compteurs
+Une partie du chemin est donc déjà « inversée » : deux passerelles sur trois
+passent d'abord par µWiotys. Si µWiotys sait jouer le rôle de serveur de
+réseau à partir de ces trames brutes, il n'y a **pas besoin de toucher aux
+passerelles** : les compteurs
 seraient déclarés dans µWiotys seulement, les autres capteurs (PRTE,
 autres tenants) restant dans ChirpStack. Règle à respecter : un capteur
 n'est déclaré que dans un des deux, sinon les deux répondent à sa demande de
@@ -59,9 +81,8 @@ et à corriger avant la mise en exploitation.
 
 ## Reste à vérifier
 
-1. Le nom (identifiant client) de `10.100.1.4` et `10.100.1.5` dans le
-   journal de Mosquitto, pour savoir quelles passerelles ils sont.
-2. Les passerelles qui passent par UDP (port 1700, chirpstack-gateway-bridge).
-3. L'interface de `10.100.1.6` : µWiotys déclare-t-il déjà des capteurs,
-   connaît-il l'IWM-LR3, sert-il de serveur de réseau ?
-4. Les flux Node-RED (`http://localhost:1880`).
+1. L'interface de `10.100.1.6` : µWiotys déclare-t-il déjà des capteurs (s'ils
+   le sont aussi dans ChirpStack, les deux répondent à leurs demandes de
+   connexion), connaît-il l'IWM-LR3, sert-il de serveur de réseau ?
+2. Ce que lit `10.100.1.4`, et à qui elle appartient.
+3. Les flux Node-RED (`http://localhost:1880`).
