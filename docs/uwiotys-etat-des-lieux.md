@@ -136,9 +136,18 @@ et à corriger avant la mise en exploitation.
 1. Vérifié le 10/12 : aucun des deux DevEUI n'est déclaré dans ChirpStack.
    Chaque appareil n'a qu'un serveur de réseau, pas de conflit.
 2. Les onglets Applications et Gateway de l'administration.
-3. Pour Grafana, si les compteurs passent sur µWiotys : lire ses données en
-   Modbus, ou passer sa sortie en MQTT (un seul protocole à la fois : la
-   sortie Modbus s'arrêterait).
+3. Pour Grafana, si les compteurs passent sur µWiotys. Le 10/12, son broker
+   ne publiait que des sujets de passerelles (`eu868/gateway/...` : états,
+   trames, configuration), aucun `application/...` : pas de données décodées
+   en MQTT, du moins pas avec sa sortie réglée sur Modbus (ses deux appareils
+   étaient muets, l'essai du Heltec le confirmera). Piste retenue : **lire
+   le Modbus de µWiotys avec Node-RED**, déjà installé sur le serveur, et
+   écrire les relevés dans la table `releves`. À vérifier : la table des
+   registres (« Modbus Output Translation »), et que µWiotys accepte un
+   second lecteur Modbus en plus de la GTB.
+   Remarque : la e67 reçoit des ordres `command/config` ; ChirpStack et
+   µWiotys gèrent tous deux les mêmes passerelles, avec le même plan de
+   fréquences EU868 à ce jour.
 4. Ce que lit `10.100.1.4`, et les flux Node-RED (`http://localhost:1880`).
 5. Essai proposé, avec l'accord de Denys Boiteau : désactiver le Heltec dans
    ChirpStack et le déclarer dans µWiotys avec le produit « B-METERS:
