@@ -50,6 +50,7 @@ VALUES ('<deveui en minuscules>', 'SC2', 'Cafétéria', 'Cafétéria', 'Faux-pla
    ```bash
    cp ~/pont-lorawan/pont.py ~/pont-lorawan/pont.py.avant-releves
    cp ~/Téléchargements/pont_chirpstack_postgres.py ~/pont-lorawan/pont.py
+   cp ~/Téléchargements/iwm_lr3.py ~/pont-lorawan/iwm_lr3.py
    sudo systemctl restart pont-lorawan
    ```
 

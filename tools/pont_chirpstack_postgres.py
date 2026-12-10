@@ -10,12 +10,17 @@
 - dans `releves`, une ligne par relevé de compteur, à partir des valeurs
   décodées par le codec du profil ChirpStack (champ `object`) ;
 - dans `passerelles`, l'heure du dernier message d'état de chaque passerelle,
-  pour l'alerte « passerelle hors ligne ». Tables et vues : tools/compteurs.sql.
+  pour l'alerte « passerelle hors ligne ». Tables et vues : tools/compteurs.sql ;
+- dans `releves` aussi, les relevés des modules déclarés dans µWiotys, que son
+  client MQTT publie sous `uwiotys/...` : la trame brute (`payload`) est
+  décodée ici, par iwm_lr3.py, à copier à côté de ce fichier.
 
 Si la table `releves` ou `passerelles` n'existe pas encore, le pont le signale
 et continue d'enregistrer les mesures radio.
 """
 
+import base64
+import binascii
 import json
 import pathlib
 import sys
@@ -24,6 +29,11 @@ from datetime import datetime, timezone
 import paho.mqtt.client as mqtt
 import psycopg2
 
+try:
+    from iwm_lr3 import decoder_releve
+except ImportError:  # iwm_lr3.py pas copié à côté du pont : relevés µWiotys ignorés
+    decoder_releve = None
+
 MQTT_HOTE = "localhost"
 MQTT_PORT = 1883
 MQTT_TOPIC = "application/+/device/+/event/up"
@@ -31,6 +41,9 @@ MQTT_TOPIC = "application/+/device/+/event/up"
 # contenu (binaire) n'est pas lu : le sujet porte l'identifiant de la
 # passerelle, et l'heure d'arrivée suffit.
 MQTT_TOPIC_ETATS = "eu868/gateway/+/event/stats"
+# Relevés des modules déclarés dans µWiotys : sujet à régler dans son client
+# MQTT (Administration > Applications > MQTT), par exemple uwiotys/releves.
+MQTT_TOPIC_UWIOTYS = "uwiotys/#"
 
 BASE = {
     "host": "localhost",
@@ -160,19 +173,81 @@ def releve_de(trame):
 
 
 def enregistrer_releve(cnx, releve):
+    """True si le relevé a été ajouté ; False s'il était déjà là ou en cas d'erreur."""
     try:
         with cnx, cnx.cursor() as curseur:
             curseur.execute(INSERTION_RELEVE, releve)
+            return curseur.rowcount > 0
     except psycopg2.Error as erreur:
         print(f"relevé non enregistré : {erreur}".strip(), file=sys.stderr, flush=True)
         return False
-    return True
+
+
+def horodatage_de(valeur):
+    """Heure d'un message de µWiotys : secondes ou millisecondes depuis 1970, ou ISO 8601."""
+    if isinstance(valeur, (int, float)) and valeur > 0:
+        secondes = valeur / 1000 if valeur > 1e12 else valeur
+        return datetime.fromtimestamp(secondes, timezone.utc).isoformat()
+    if isinstance(valeur, str) and valeur:
+        try:
+            return datetime.fromisoformat(valeur.replace("Z", "+00:00")).isoformat()
+        except ValueError:
+            pass
+    return datetime.now(timezone.utc).isoformat()
+
+
+def octets_de(payload):
+    """La trame brute de µWiotys, en hexadécimal (espaces tolérés) ou en base 64."""
+    texte = str(payload or "").replace(" ", "")
+    try:
+        return bytes.fromhex(texte)
+    except ValueError:
+        try:
+            return base64.b64decode(texte, validate=True)
+        except (ValueError, binascii.Error):
+            return b""
+
+
+def releve_uwiotys(message):
+    """Le relevé d'un message MQTT de µWiotys, ou None si ce n'est pas un relevé IWM-LR3."""
+    dev_eui = str(message.get("deveui") or "").lower().replace("-", "").replace(":", "")
+    data = decoder_releve(octets_de(message.get("payload")))
+    if not dev_eui or data is None:
+        return None
+    horodatage = horodatage_de(message.get("timestamp"))
+    f_cnt = message.get("uplink_fcnt")
+    return (
+        horodatage,
+        f"uwiotys-{dev_eui}-{f_cnt}-{horodatage}",
+        dev_eui,
+        f_cnt,
+        data["index_l"],
+        data["reverse_l"],
+        data["alarm_byte"],
+        data.get("temperature_c"),
+        None,
+    )
 
 
 def sur_message(client, donnees, message):
     passerelle = passerelle_de(message.topic)
     if passerelle:
         noter_passerelle(donnees["cnx"], passerelle)
+        return
+
+    if message.topic.startswith("uwiotys/"):
+        if decoder_releve is None:
+            print("relevé µWiotys ignoré : iwm_lr3.py manque à côté du pont", file=sys.stderr, flush=True)
+            return
+        try:
+            contenu = json.loads(message.payload)
+        except json.JSONDecodeError:
+            print("message µWiotys illisible, ignoré", file=sys.stderr, flush=True)
+            return
+        releve = releve_uwiotys(contenu) if isinstance(contenu, dict) else None
+        if releve and enregistrer_releve(donnees["cnx"], releve):
+            print(f"{releve[0]}  µWiotys {releve[2]}  fCnt={releve[3]}  "
+                  f"index={releve[4]} L  alarmes=0x{releve[6]:02x}", flush=True)
         return
 
     try:
@@ -208,8 +283,9 @@ def main():
     client = mqtt.Client(userdata={"cnx": cnx})
     client.on_message = sur_message
     client.connect(MQTT_HOTE, MQTT_PORT, 60)
-    client.subscribe([(MQTT_TOPIC, 0), (MQTT_TOPIC_ETATS, 0)])
-    print(f"abonné à {MQTT_TOPIC} et {MQTT_TOPIC_ETATS}, en attente de trames", flush=True)
+    sujets = [MQTT_TOPIC, MQTT_TOPIC_ETATS, MQTT_TOPIC_UWIOTYS]
+    client.subscribe([(sujet, 0) for sujet in sujets])
+    print(f"abonné à {', '.join(sujets)}, en attente de trames", flush=True)
     client.loop_forever()
 
 

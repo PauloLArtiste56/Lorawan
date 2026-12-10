@@ -134,6 +134,30 @@ Les champs de l'IWM-LR3 n'apparaîtront qu'une fois un appareil de ce type
 déclaré. Le champ `payload` permet de s'en passer : le pont peut décoder la
 trame brute avec notre propre décodeur IWM-LR3, testé sur le manuel.
 
+### Recevoir les relevés de µWiotys dans Grafana (prêt, à activer)
+
+Le pont écoute `uwiotys/#` depuis le 10/12. Il lit `deveui`, `timestamp`,
+`uplink_fcnt` et la trame brute `payload` (hexadécimal ou base 64), la
+décode avec `tools/iwm_lr3.py` (même résultat que le décodeur ChirpStack,
+vérifié par `test_iwm_lr3_parity.py`) et range le relevé dans `releves`.
+Grafana, les alertes et les mails n'ont rien à changer.
+
+Il ne reste qu'à activer le client MQTT de µWiotys, **avec l'accord de
+Denys Boiteau** (Administration > Applications > MQTT) :
+
+| Champ | Valeur |
+|---|---|
+| Enable | activé |
+| Host | `10.100.1.251` (le serveur de la S307) |
+| Port | `1883` |
+| Topic | `uwiotys/releves` |
+| Login, Password | vides (notre broker n'a pas d'authentification aujourd'hui) |
+| Secure (TLS) | OFF |
+
+Le Modbus reste actif. Vérification sur le serveur :
+`mosquitto_sub -h localhost -t 'uwiotys/#' -v`, puis
+`journalctl -u pont-lorawan -f` (lignes « µWiotys ... index=... »).
+
 ## Ce que ça change pour l'inversion
 
 **La couverture est préservée** : µWiotys entend aussi les trois passerelles
