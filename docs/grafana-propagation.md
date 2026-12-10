@@ -151,6 +151,27 @@ passerelle en rouge), étiquette par le champ `emplacement`, légende masquée.
 Le CG est le point le plus éloigné des passerelles (environ 150 m), les autres
 compteurs sont entre 60 et 100 m.
 
+## Le serveur doit rester allumé
+
+C'est un PC de l'ECAM, en salle S307, qui fait tourner toute la chaîne. Il
+doit rester en marche en permanence, même sans projet en cours : d'autres
+projets (PRTE notamment) déclarent leurs capteurs dans ChirpStack. Le 10/12,
+D. Boiteau l'a trouvé éteint et l'a rallumé.
+
+Vérifier que tout redémarre seul après une coupure :
+
+```bash
+systemctl is-enabled chirpstack mosquitto postgresql grafana-server pont-lorawan
+```
+
+Chaque ligne doit répondre `enabled`. Empêcher la mise en veille :
+
+```bash
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+```
+
+Et dans **Paramètres > Énergie**, désactiver la mise en veille automatique.
+
 ## Points restants
 
 - Le mot de passe PostgreSQL et celui de Grafana sont `admin`. Acceptable tant
