@@ -6,16 +6,21 @@
 #
 # Usage, sur le serveur :  bash creer-alertes-grafana.sh
 # Le mot de passe du compte admin de Grafana est demandé, il n'est stocké
-# nulle part. Le script peut être relancé : une alerte existante est mise à
-# jour au lieu d'être créée en double.
+# nulle part.
+#
+# Une fois créées, les alertes se règlent dans Grafana (seuils, délais,
+# destinataires) : relancé, le script ne crée que celles qui manquent et
+# laisse les autres telles qu'elles ont été réglées. Pour revenir aux
+# réglages d'origine :  FORCER=1 bash creer-alertes-grafana.sh
 
 set -euo pipefail
 
 GRAFANA="${GRAFANA:-http://localhost:3000}"
 UTILISATEUR="${UTILISATEUR:-admin}"
+FORCER="${FORCER:-0}"
 read -r -s -p "Mot de passe Grafana de ${UTILISATEUR} : " MDP
 echo
-export GRAFANA UTILISATEUR MDP
+export GRAFANA UTILISATEUR MDP FORCER
 
 python3 - <<'PYTHON'
 import base64
@@ -29,6 +34,7 @@ GRAFANA = os.environ["GRAFANA"].rstrip("/")
 JETON = base64.b64encode(f"{os.environ['UTILISATEUR']}:{os.environ['MDP']}".encode()).decode()
 DOSSIER = "compteurs-eau"
 GROUPE = "compteurs"
+FORCER = os.environ.get("FORCER") == "1"
 
 
 def appel(methode, chemin, corps=None):
@@ -161,21 +167,27 @@ REGLES = [
     ),
 ]
 
+creees = 0
 for r in REGLES:
     statut, _ = appel("GET", f"/api/v1/provisioning/alert-rules/{r['uid']}")
+    if statut == 200 and not FORCER:
+        print(f"Alerte « {r['title']} » déjà présente : laissée telle qu'elle est réglée")
+        continue
     if statut == 200:
         statut, reponse = appel("PUT", f"/api/v1/provisioning/alert-rules/{r['uid']}", r)
-        action = "mise à jour"
+        action = "remise aux réglages d'origine"
     else:
         statut, reponse = appel("POST", "/api/v1/provisioning/alert-rules", r)
         action = "créée"
+        creees += 1
     if statut not in (200, 201):
         sys.exit(f"Alerte « {r['title']} » refusée ({statut}) : {reponse}")
     print(f"Alerte « {r['title']} » {action}")
 
-# 4. Évaluation toutes les minutes
+# 4. Évaluation toutes les minutes, réglée seulement à la création du groupe
+#    ou sur demande : un intervalle changé dans Grafana est respecté.
 statut, groupe = appel("GET", f"/api/v1/provisioning/folder/{DOSSIER}/rule-groups/{GROUPE}")
-if statut == 200 and groupe.get("interval") != 60:
+if statut == 200 and (creees or FORCER) and groupe.get("interval") != 60:
     groupe["interval"] = 60
     statut, reponse = appel("PUT", f"/api/v1/provisioning/folder/{DOSSIER}/rule-groups/{GROUPE}", groupe)
     if statut not in (200, 201):

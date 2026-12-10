@@ -105,7 +105,9 @@ ORDER BY 1;
 Le mot de passe admin de Grafana est demandé, il n'est stocké nulle part. Le
 script crée le dossier « Compteurs d'eau » et les quatre règles ci-dessous,
 évaluées chaque minute et modifiables ensuite dans l'interface ; relancé, il
-les met à jour. Validé sur le serveur le 09/12 : les quatre règles créées,
+ne crée que les alertes manquantes et laisse les autres telles qu'elles ont
+été réglées dans Grafana (`FORCER=1 bash creer-alertes-grafana.sh` revient
+aux réglages d'origine). Validé sur le serveur le 09/12 : les quatre règles créées,
 « Fuite signalée par le module » déclenchée par le simulateur.
 
 À la main : **Alerting > Alert rules > New alert rule**, une règle par alerte,
@@ -135,6 +137,33 @@ simulateur, qui émet chaque minute, 0,1 h suffit pour l'essayer : débrancher
 la carte et attendre six minutes.
 
 Les alertes s'affichent dans Grafana (**Alerting > Alert list**).
+
+## Régler les alertes depuis Grafana
+
+Tout se règle dans l'interface, sans script ni SQL. Il faut un compte
+Grafana de rôle **Editor** pour chaque personne qui règle les alertes
+(**Administration > Users and access > Users > New user**), plutôt que de
+partager le compte admin.
+
+| Réglage | Où dans Grafana |
+|---|---|
+| Seuil d'une alerte (par exemple les heures sans relevé avant « compteur muet ») | **Alert rules**, l'alerte, **Edit**, bloc **Threshold** |
+| Durée pendant laquelle la condition doit tenir avant l'alerte | même page, **Pending period** |
+| Fréquence d'évaluation | même page, groupe « compteurs », **Evaluation interval** |
+| Texte du mail (résumé, conduite à tenir) | même page, **Summary** et **Description** |
+| Suspendre une alerte | **Alert rules**, l'alerte, **More > Pause evaluation** |
+| Qui reçoit les mails | **Notification configuration > Contact points**, « Responsables eau », **Edit** |
+| Des destinataires différents selon l'alerte (la fuite aux services techniques, la pile à l'équipe projet) | **Notification policies** : une route par valeur de l'étiquette `alertname`, chacune vers son point de contact |
+| Fréquence des rappels | **Notification policies**, la route, **Repeat interval** |
+| Couper les mails pendant des travaux | **Silences > New silence** : durée et compteur concerné |
+| Pas de mail la nuit ou le week-end | **Time intervals**, puis la route, **Mute timings** |
+| Nouvelle alerte | **Alert rules > New alert rule**, dossier « Compteurs d'eau », étiquette `projet` = `eau-ecam` pour qu'elle soit envoyée par mail |
+
+Limite : un seuil vaut pour tous les compteurs d'une même alerte. Des seuils
+par compteur, utiles pour l'alerte « débit anormal » puisque chaque zone
+consomme différemment, demandent une table de seuils en base que l'alerte
+compare au dernier relevé. La modifier depuis Grafana demande une extension
+de formulaire. À prévoir en janvier avec cette alerte.
 
 ## Prévenir par mail
 
