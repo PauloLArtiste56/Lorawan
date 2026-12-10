@@ -38,7 +38,7 @@ Relevés du 10/12 : journal de Mosquitto, capture du trafic, écoute de
 |---|---|
 | `10.100.1.5` | Passerelle **e67** (A04-A) : se connecte à notre broker sous son EUI et y publie ses trames |
 | `10.100.1.4` | Client de notre broker sous un nom aléatoire, sans rien publier : une **application** qui lit des données, à identifier |
-| `10.100.1.6` | Broker de **µWiotys** : les passerelles **e6b** (S307) et **e70** (toit) y publient leurs trames, qui arrivent à ChirpStack par le pont |
+| `10.100.1.6` | La passerelle **e6b** elle-même, avec µWiotys et son broker : la e6b et la **e70** (toit) y publient leurs trames, qui arrivent à ChirpStack par le pont |
 | Port UDP 1700 | Aucun trafic : aucune passerelle n'utilise le protocole UDP |
 
 ```
@@ -59,6 +59,27 @@ perdus, de même que les capteurs des autres projets.
 Les connexions de `10.100.1.4` et `10.100.1.5` sont recréées toutes les
 38 minutes environ, avec une régularité d'horloge : quelques trames peuvent
 se perdre à chaque fois. Cause à chercher (équipement réseau ?).
+
+## µWiotys tourne sur la passerelle e6b
+
+Accès à l'interface obtenu le 10/12 (`http://10.100.1.6`). La machine
+`10.100.1.6` est la **passerelle e6b elle-même** (EUI `7276FF0039090E6B`,
+salle S307), qui fait tourner µWiotys v4.7.1, en service depuis 16 jours :
+
+| Élément | État le 10/12 |
+|---|---|
+| Région | EU868 |
+| Appareils déclarés | 2 : 1 inactif, 1 jamais vu |
+| Sortie Modbus | activée |
+| Sorties BACnet, HTTP, MQTT, OPC-UA | désactivées |
+
+Son interface reprend celle de ChirpStack v4 (adresses `#/tenants/...`) :
+µWiotys embarque vraisemblablement un ChirpStack, ce qui explique les sujets
+MQTT `eu868/#` au format ChirpStack.
+
+Conséquence pour la fragilité : la e70 publie elle aussi sur le broker de la
+e6b. **Si la e6b s'arrête (courant, réseau), ChirpStack perd la e6b et la
+e70 d'un coup.**
 
 ## Ce que ça change pour l'inversion
 
@@ -81,8 +102,9 @@ et à corriger avant la mise en exploitation.
 
 ## Reste à vérifier
 
-1. L'interface de `10.100.1.6` : µWiotys déclare-t-il déjà des capteurs (s'ils
-   le sont aussi dans ChirpStack, les deux répondent à leurs demandes de
-   connexion), connaît-il l'IWM-LR3, sert-il de serveur de réseau ?
+1. Dans µWiotys : les deux appareils déclarés (s'ils le sont aussi dans
+   ChirpStack, les deux serveurs répondent à leurs demandes de connexion),
+   le catalogue de produits (IWM-LR3 ?), les passerelles connues, et s'il
+   sert de serveur de réseau.
 2. Ce que lit `10.100.1.4`, et à qui elle appartient.
 3. Les flux Node-RED (`http://localhost:1880`).
