@@ -67,3 +67,27 @@ Le modèle est hors de son domaine de validité : P.1812 est prévu à partir de
 murs intérieurs. Il sera donc optimiste ; l'écart avec les mesures, passerelle
 par passerelle, servira de perte de traversée (« Additional loss ») pour une
 carte calée sur le terrain.
+
+## Prochaine séance
+
+1. Refaire les réglages ci-dessus (5 minutes), en notant que :
+   - l'échelle en rapport signal sur bruit refuse toute valeur au-delà de
+     45 dB : rester sur `Received Power (UL)` ;
+   - les traits qui partent vers l'Italie viennent des capteurs d'exemple du
+     modèle, rattachés aux sites réutilisés : à supprimer, sans doute dans
+     **Fixed Wireless Access** (à vérifier).
+2. Calculer et exporter aussitôt : les trois passerelles ensemble, puis
+   e70, e6b et e67 seules.
+3. **Point Analysis** aux emplacements des compteurs, pour chaque passerelle :
+
+| Point | Latitude | Longitude | Remarque |
+|---|---|---|---|
+| SC1 | `N48,047510°` | `W1,742984°` | |
+| SC2 | `N48,046397°` | `W1,743181°` | |
+| SC3 | `N48,047395°` | `W1,743435°` | |
+| SC4 | `N48,046144°` | `W1,744123°` | Nouvel emplacement (après les toilettes de Maupertuis), estimé d'après le plan |
+| CG | `N48,047322°` | `W1,742056°` | |
+
+4. Comparer aux RSSI mesurés le 27/11 (`sous-compteurs-2026-11-27.md`),
+   passerelle par passerelle, puis reporter l'écart moyen de chaque
+   passerelle dans son « Additional loss » et refaire les cartes calées.
