@@ -243,6 +243,43 @@ serveur sur le réseau de l'ECAM.
 
 Destinataires et canal définitifs : à décider avec les encadrants.
 
+## Sauvegarde quotidienne
+
+`tools/sauvegarde-eau-ecam.sh` copie chaque jour, dans
+`/var/backups/eau-ecam/<date>/` : la base des relevés (`propagation.dump`),
+celle de ChirpStack (`chirpstack.dump`, appareils et clés) et celle de
+Grafana (`grafana.db` : tableaux de bord, alertes et seuils réglés dans
+l'interface). Elle garde les 14 derniers jours. Le dossier n'est lisible
+que par root, puisque la base de ChirpStack contient les clés des capteurs.
+
+Installation, une fois, depuis le dossier où le script a été téléchargé :
+
+```bash
+sudo install -m 755 sauvegarde-eau-ecam.sh /etc/cron.daily/sauvegarde-eau-ecam
+sudo apt install -y sqlite3
+sudo /etc/cron.daily/sauvegarde-eau-ecam
+sudo tail -3 /var/log/sauvegarde-eau-ecam.log
+sudo ls -l /var/backups/eau-ecam/
+```
+
+Le nom sans extension est obligatoire : Ubuntu ignore les fichiers de
+`/etc/cron.daily` qui contiennent un point. Le script tourne chaque matin, ou
+au démarrage suivant si le PC était éteint. `sqlite3` permet de copier la
+base de Grafana proprement pendant qu'il tourne ; sans lui, le script fait
+une simple copie.
+
+Restaurer la base des relevés (pont arrêté pendant l'opération) :
+
+```bash
+sudo systemctl stop pont-lorawan
+sudo runuser -u postgres -- pg_restore --clean -d propagation < /var/backups/eau-ecam/AAAA-MM-JJ/propagation.dump
+sudo systemctl start pont-lorawan
+```
+
+Limite : les copies restent sur le même disque. Elles protègent d'une
+erreur de manipulation, pas d'une panne du disque : en copier une de temps
+en temps sur une clé USB.
+
 ## Essai avec le simulateur
 
 Avec `FUITE_L = 5` dans le programme du Heltec, l'alarme de fuite se lève au
