@@ -216,8 +216,11 @@ n'utilise que `deveui`, `timestamp`, `uplink_fcnt` et `payload`, qu'il
 décode lui-même : les codes d'unité et d'alarme de µWiotys ne le concernent
 pas. Ils comptent pour qui lit le Modbus (la GTB).
 
-Vérifié hors serveur : le pont tire de ces messages les mêmes relevés
-(index 123461 L à 15:04:19 UTC pour le premier) et ignore les trames vides.
+**Le pont les range** : sur le serveur, `journalctl -u pont-lorawan`
+montre le dernier relevé passé par ChirpStack à 16:00:13, puis une ligne
+« µWiotys » par minute à partir de 16:04:20 (relevés insérés dans
+`releves`). Les trames vides sont ignorées. Chaîne validée de bout en bout :
+Heltec, passerelles, µWiotys, MQTT, pont, PostgreSQL, Grafana.
 
 Effet visible dans Grafana : après le RST, le Heltec repart de son index de
 départ (123456 L), plus bas que son dernier relevé par ChirpStack. La vue
