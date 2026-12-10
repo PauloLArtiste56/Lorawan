@@ -179,6 +179,13 @@ toutes les 24 h. Le mot de passe d'application de ce compte est à révoquer
 après l'essai ; Grafana n'envoie alors plus de mails jusqu'à ce qu'un compte
 du projet ou le relais de l'ECAM le remplace dans `grafana.ini`.
 
+Premier mail reçu le 10/12 à 10:30 : « [FIRING:1] Fuite signalée par le
+module », avec le résumé, la conduite à tenir et un lien « Silence » pour
+suspendre l'alerte. Les liens du mail pointent vers `localhost:3000` et ne
+s'ouvrent donc que sur le serveur : pour les rendre utilisables ailleurs,
+renseigner `root_url` (section `[server]` de `grafana.ini`) avec l'adresse du
+serveur sur le réseau de l'ECAM.
+
 Destinataires et canal définitifs : à décider avec les encadrants.
 
 ## Essai avec le simulateur
