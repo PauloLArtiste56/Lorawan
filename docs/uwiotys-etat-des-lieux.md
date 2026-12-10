@@ -81,7 +81,32 @@ Conséquence pour la fragilité : la e70 publie elle aussi sur le broker de la
 e6b. **Si la e6b s'arrête (courant, réseau), ChirpStack perd la e6b et la
 e70 d'un coup.**
 
+### Ce que montre l'interface (10/12)
+
+**Passerelles.** µWiotys fonctionne en maître et esclaves : la e6b est la
+**maîtresse**, la e67 (« Local Eth - A04-A ») et la e70 (« Toit ») sont ses
+**esclaves**, toutes trois en ligne. Les deux anciennes passerelles
+(`0011223344556677`, ancien toit, hors ligne depuis le 07/10 ;
+`7766554433221100`, ancienne 307, hors ligne depuis le 20/11) y sont
+encore déclarées. µWiotys entend donc les trois passerelles, comme
+ChirpStack.
+
+**Environnements** (les applications) : « Capteurs qualité d'air » et
+« TestDenysIntégration ». Les deux appareils déclarés s'y trouvent.
+
+**Catalogue de produits** : environ 105 profils d'appareils (11 pages),
+classés par fabricant, plus un profil « CUSTOM: uWiotys ». L'IWM-LR3 reste
+à chercher (B METERS, après ADEUNIS).
+
+**Sortie des données** : un seul serveur de protocole à la fois, ici
+**Modbus TCP** sur le port 502 de la e6b. C'est par là que µWiotys livre
+les données décodées (à la GTB ?).
+
 ## Ce que ça change pour l'inversion
+
+**La couverture est préservée** : µWiotys entend aussi les trois passerelles
+(maîtresse et esclaves). Déclarer les compteurs dans µWiotys ne fait donc
+perdre aucune passerelle.
 
 Une partie du chemin est donc déjà « inversée » : deux passerelles sur trois
 passent d'abord par µWiotys. Si µWiotys sait jouer le rôle de serveur de
@@ -102,9 +127,12 @@ et à corriger avant la mise en exploitation.
 
 ## Reste à vérifier
 
-1. Dans µWiotys : les deux appareils déclarés (s'ils le sont aussi dans
-   ChirpStack, les deux serveurs répondent à leurs demandes de connexion),
-   le catalogue de produits (IWM-LR3 ?), les passerelles connues, et s'il
-   sert de serveur de réseau.
-2. Ce que lit `10.100.1.4`, et à qui elle appartient.
-3. Les flux Node-RED (`http://localhost:1880`).
+1. Le catalogue de produits : l'IWM-LR3 y figure-t-il ?
+2. Les deux appareils déclarés, dans les environnements : leur DevEUI. S'ils
+   sont aussi déclarés dans ChirpStack, les deux serveurs répondent à leurs
+   demandes de connexion.
+3. Les onglets Applications et Gateway de l'administration.
+4. Pour Grafana, si les compteurs passent sur µWiotys : lire ses données en
+   Modbus, ou passer sa sortie en MQTT (un seul protocole à la fois : la
+   sortie Modbus s'arrêterait).
+5. Ce que lit `10.100.1.4`, et les flux Node-RED (`http://localhost:1880`).
