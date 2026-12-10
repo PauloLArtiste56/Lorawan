@@ -115,6 +115,25 @@ deux **clients** qui envoient les données décodées : **HTTP** (adresse et
 en-têtes) et **MQTT**, chacun avec sa « traduction », tous deux désactivés
 le 10/12. Ils fonctionnent en parallèle du Modbus.
 
+### Formats de sortie par défaut (fichiers « Current configuration »)
+
+**MQTT** : un message JSON à plat par trame, avec pour chaque appareil
+`deveui`, `device_name`, `device_id`, `timestamp`, `uplink_fcnt`, `fport`,
+`RSSI`, `SNR`, `SF`, `payload` (la trame brute en hexadécimal), `error`,
+`version`, puis les champs décodés propres au produit. Exemple du
+HYDRODIGIT-S1 (B METERS) : `volume`, `unit_volume`, `inverse_volume`,
+`unit_inverse_volume`, `volume_history_1` à `14`, états des voies A à F,
+`temperature_0`, `device_battery_percent`.
+
+**Modbus** : une table par appareil (repéré par son Protocol Id), avec les
+registres communs (`deveui` en 0001, `timestamp` en 1000, `RSSI` en 000F,
+`payload` en 0015...) et ceux du produit (HYDRODIGIT-S1 : `unit_volume`
+en 4072, `volume` en 4073 sur 4 registres, `inverse_volume` en 407D).
+
+Les champs de l'IWM-LR3 n'apparaîtront qu'une fois un appareil de ce type
+déclaré. Le champ `payload` permet de s'en passer : le pont peut décoder la
+trame brute avec notre propre décodeur IWM-LR3, testé sur le manuel.
+
 ## Ce que ça change pour l'inversion
 
 **La couverture est préservée** : µWiotys entend aussi les trois passerelles
