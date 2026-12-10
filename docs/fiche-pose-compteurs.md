@@ -55,16 +55,43 @@ de se connecter).
 La correspondance entre numéros du devis et repères est déduite des zones.
 La corriger sur place si besoin.
 
-## Déclarer les modules dans ChirpStack (dès réception des clés)
+## Déclarer les modules (dès réception des clés)
+
+Si les clés arrivent pendant l'absence de l'équipe (du 14/12 à début
+janvier), les modules peuvent être déclarés tout de suite, en cinq minutes
+chacun ; sinon, garder les clés et le relevé de pose pour janvier, sans les
+recopier dans un document partagé.
+
+Chaque module se déclare **dans µWiotys ou dans ChirpStack, jamais dans les
+deux** : sinon les deux serveurs répondent à sa demande de connexion.
+µWiotys est la voie conseillée : essayée le 10/12 avec le Heltec, les
+relevés et les six alarmes arrivent jusqu'à Grafana (voir
+`uwiotys-etat-des-lieux.md`).
+
+### Dans µWiotys (conseillé)
+
+`http://10.100.1.6`, **Environment**, l'environnement choisi
+(TestDenysIntégration, ou un environnement dédié aux compteurs), **Devices >
+Add device** :
+
+| Champ | Valeur |
+|---|---|
+| Name | Le repère et le lieu, par exemple `SC2-cafeteria` |
+| Device EUI | Le DevEUI fourni par B METERS |
+| Join EUI | `E41E0A90000FFFFF` (commun aux modules standard) |
+| Product | `B-METERS: IWM-LR3` |
+| Protocol Id | Un numéro libre (1, 2 et 3 sont pris le 10/12) : c'est le numéro de sa table Modbus |
+| Enabled | oui |
+
+**Submit**, puis onglet **OTAA keys** : coller l'**Application key**
+(AppKey) fournie par B METERS, **sans** cliquer sur l'icône ↻ (elle
+génère une clé au hasard), **Submit**.
+
+### Dans ChirpStack (si µWiotys n'est pas retenu)
 
 L'application « Compteurs eau ECAM » et le profil « B METERS IWM-LR3 » sont
-prêts depuis le 09/12. Si les clés arrivent pendant l'absence de l'équipe
-(du 14/12 à début janvier), les modules peuvent être déclarés tout de suite,
-en cinq minutes chacun ; sinon, garder les clés et le relevé de pose pour
-janvier, sans les recopier dans un document partagé.
-
-Sur le serveur, ChirpStack (`http://localhost:8080`), puis **Applications >
-Compteurs eau ECAM > Add device** :
+prêts depuis le 09/12. Sur le serveur, ChirpStack (`http://localhost:8080`),
+puis **Applications > Compteurs eau ECAM > Add device** :
 
 | Champ | Valeur |
 |---|---|
@@ -78,9 +105,12 @@ Compteurs eau ECAM > Add device** :
 
 ## Vérifier qu'un module émet
 
-- Dans ChirpStack, page de l'appareil, onglet **Events** : un **join**, puis
-  des **up** sur le FPort 1. Le premier relevé arrive dans les 20 minutes
-  qui suivent le réveil, les suivants toutes les 12 h.
+- Dans µWiotys, page de l'appareil, onglet **LoRaWAN frames** : un
+  JoinRequest et un JoinAccept, puis des UnconfirmedDataUp ; onglet
+  **uWiotys events** : un « Payload » qui commence par `44`. Dans
+  ChirpStack, onglet **Events** : un **join**, puis des **up** sur le
+  FPort 1. Le premier relevé arrive dans les 20 minutes qui suivent le
+  réveil, les suivants toutes les 12 h.
 - Dans Grafana (`http://localhost:3000`), tableau de bord **Compteurs d'eau
   ECAM** : le module apparaît sous « Inconnu » suivi de son DevEUI. C'est
   normal, son nom sera ajouté en janvier, et il s'appliquera aussi aux
