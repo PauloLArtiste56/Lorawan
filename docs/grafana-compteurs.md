@@ -120,6 +120,8 @@ devient une instance d'alerte étiquetée par le nom du compteur.
 | Fraude ou démontage | idem avec `alarme_fraude` | au-dessus de 0 | Vérifier que le module est en place et que rien n'est collé dessus, puis remettre l'alarme à zéro (voir ci-dessous) |
 | Pile faible | idem avec `alarme_pile_faible` | au-dessus de 0 | Planifier le remplacement du module |
 | Compteur muet | `SELECT compteur, heures_sans_releve AS valeur FROM v_etat_compteurs` | au-dessus de 25 | Deux relevés de 12 h manqués : vérifier les passerelles, puis le module |
+| Fuite continue (calculée par Grafana) | `SELECT compteur, MIN(debit_moyen_lh) AS valeur FROM v_releves WHERE $__timeFilter(horodatage) AND debit_moyen_lh IS NOT NULL GROUP BY compteur HAVING count(*) >= 3`, plage de 12 h | au-dessus de 3 (L/h) | Le débit n'est jamais retombé sous 3 L/h en 12 h : même conduite que la fuite signalée par le module. Il faut au moins trois relevés sur la plage : avec un relevé toutes les 12 h, l'alerte se tait |
+| Débit anormal | `SELECT compteur, COALESCE(debit_moyen_lh, 0) AS valeur FROM v_etat_compteurs` | au-dessus de 1000 (L/h) | Grosse fuite ou rupture possible : vérifier la zone sans attendre, fermer sa vanne |
 
 **Remise à zéro d'une alarme du module.** L'alarme de fuite retombe seule
 quand l'écoulement s'arrête. Les autres (démontage, fraude magnétique ou
@@ -148,6 +150,7 @@ partager le compte admin.
 | Réglage | Où dans Grafana |
 |---|---|
 | Seuil d'une alerte (par exemple les heures sans relevé avant « compteur muet ») | **Alert rules**, l'alerte, **Edit**, bloc **Threshold** |
+| Durée surveillée par « Fuite continue » (12 h par défaut) | même page, plage de temps de la requête **A** (« 12h to now ») |
 | Durée pendant laquelle la condition doit tenir avant l'alerte | même page, **Pending period** |
 | Fréquence d'évaluation | même page, groupe « compteurs », **Evaluation interval** |
 | Texte du mail (résumé, conduite à tenir) | même page, **Summary** et **Description** |
@@ -159,11 +162,17 @@ partager le compte admin.
 | Pas de mail la nuit ou le week-end | **Time intervals**, puis la route, **Mute timings** |
 | Nouvelle alerte | **Alert rules > New alert rule**, dossier « Compteurs d'eau », étiquette `projet` = `eau-ecam` pour qu'elle soit envoyée par mail |
 
+Deux détections de fuite coexistent. « Fuite signalée par le module » suit
+la règle fixe de l'IWM-LR3 (3 L/h pendant 12 h), que Grafana ne peut pas
+changer. « Fuite continue » et « Débit anormal » sont calculées par Grafana
+à partir des relevés : leurs critères se règlent dans l'interface. Elles ne
+sont fines qu'avec un relevé par heure.
+
 Limite : un seuil vaut pour tous les compteurs d'une même alerte. Des seuils
-par compteur, utiles pour l'alerte « débit anormal » puisque chaque zone
-consomme différemment, demandent une table de seuils en base que l'alerte
-compare au dernier relevé. La modifier depuis Grafana demande une extension
-de formulaire. À prévoir en janvier avec cette alerte.
+par compteur, utiles pour « débit anormal » puisque chaque zone consomme
+différemment, demandent une table de seuils en base que l'alerte compare au
+dernier relevé. La modifier depuis Grafana demande une extension de
+formulaire. À voir en janvier, une fois les consommations normales connues.
 
 ## Prévenir par mail
 

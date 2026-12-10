@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Crée dans Grafana les quatre alertes des compteurs d'eau décrites dans
-# docs/grafana-compteurs.md : fuite, fraude ou démontage, pile faible,
-# compteur muet. Elles sont rangées dans le dossier « Compteurs d'eau » et
-# restent modifiables dans l'interface.
+# Crée dans Grafana les alertes des compteurs d'eau décrites dans
+# docs/grafana-compteurs.md : fuite signalée par le module, fraude ou
+# démontage, pile faible, compteur muet, fuite continue et débit anormal
+# (ces deux dernières calculées par Grafana, seuils réglables). Elles sont
+# rangées dans le dossier « Compteurs d'eau » et restent modifiables dans
+# l'interface.
 #
 # Usage, sur le serveur :  bash creer-alertes-grafana.sh
 # Le mot de passe du compte admin de Grafana est demandé, il n'est stocké
@@ -89,7 +91,7 @@ if statut == 404:
 
 # 3. Les alertes : une requête SQL au format table (une ligne par compteur,
 #    le nom du compteur devient une étiquette), puis un seuil.
-def regle(uid, titre, sql, seuil, resume, conduite):
+def regle(uid, titre, sql, seuil, resume, conduite, plage_s=600):
     return {
         "uid": uid,
         "title": titre,
@@ -105,7 +107,7 @@ def regle(uid, titre, sql, seuil, resume, conduite):
         "data": [
             {
                 "refId": "A",
-                "relativeTimeRange": {"from": 600, "to": 0},
+                "relativeTimeRange": {"from": plage_s, "to": 0},
                 "datasourceUid": source["uid"],
                 "model": {
                     "refId": "A",
@@ -164,6 +166,35 @@ REGLES = [
         "Plus de relevé de {{ $labels.compteur }} depuis plus de 25 h",
         "Deux relevés de 12 h manqués. Vérifier les passerelles dans ChirpStack, puis le "
         "module (pile, position, faux-plafond).",
+    ),
+    # Fuite calculée par Grafana à partir des relevés : le débit n'est jamais
+    # retombé sous le seuil pendant toute la plage de temps de la requête.
+    # Seuil (L/h) et durée (plage de la requête A) se règlent dans Grafana.
+    # Il faut au moins 3 intervalles dans la plage : avec un relevé toutes les
+    # 12 h, la règle se tait plutôt que de juger sur une moyenne de 12 h.
+    regle(
+        "compteur-fuite-continue", "Fuite continue (calculée par Grafana)",
+        "SELECT compteur, MIN(debit_moyen_lh) AS valeur FROM v_releves "
+        "WHERE $__timeFilter(horodatage) AND debit_moyen_lh IS NOT NULL "
+        "GROUP BY compteur HAVING count(*) >= 3",
+        3,
+        "Débit jamais nul sur {{ $labels.compteur }} : fuite probable",
+        "Le débit n'est pas retombé sous le seuil pendant toute la période surveillée. "
+        "Vérifier la zone sur place, fermer sa vanne si la fuite est confirmée, prévenir "
+        "le responsable du bâtiment. Réglages dans Grafana : seuil en L/h (bloc Threshold), "
+        "durée surveillée (plage de temps de la requête A, 12 h par défaut). "
+        "Il faut au moins trois relevés sur cette durée.",
+        plage_s=12 * 3600,
+    ),
+    regle(
+        "compteur-debit", "Débit anormal",
+        "SELECT compteur, COALESCE(debit_moyen_lh, 0) AS valeur FROM v_etat_compteurs",
+        1000,
+        "Débit anormal sur {{ $labels.compteur }}",
+        "Débit moyen depuis le relevé précédent au-dessus du seuil : grosse fuite ou "
+        "rupture possible. Vérifier la zone sans attendre, fermer sa vanne. Seuil en L/h "
+        "réglable dans Grafana (bloc Threshold), 1000 L/h par défaut, à ajuster selon la "
+        "consommation normale de chaque zone.",
     ),
 ]
 
