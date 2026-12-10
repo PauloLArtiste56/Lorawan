@@ -134,7 +134,7 @@ Les champs de l'IWM-LR3 n'apparaîtront qu'une fois un appareil de ce type
 déclaré. Le champ `payload` permet de s'en passer : le pont peut décoder la
 trame brute avec notre propre décodeur IWM-LR3, testé sur le manuel.
 
-### Recevoir les relevés de µWiotys dans Grafana (prêt, à activer)
+### Recevoir les relevés de µWiotys dans Grafana (activé le 10/12)
 
 Le pont écoute `uwiotys/#` depuis le 10/12. Il lit `deveui`, `timestamp`,
 `uplink_fcnt` et la trame brute `payload` (hexadécimal ou base 64), la
@@ -142,8 +142,8 @@ décode avec `tools/iwm_lr3.py` (même résultat que le décodeur ChirpStack,
 vérifié par `test_iwm_lr3_parity.py`) et range le relevé dans `releves`.
 Grafana, les alertes et les mails n'ont rien à changer.
 
-Il ne reste qu'à activer le client MQTT de µWiotys, **avec l'accord de
-Denys Boiteau** (Administration > Applications > MQTT) :
+Client MQTT de µWiotys activé le 10/12, **avec l'accord de Denys
+Boiteau** (Administration > Applications > MQTT) :
 
 | Champ | Valeur |
 |---|---|
@@ -157,6 +157,76 @@ Denys Boiteau** (Administration > Applications > MQTT) :
 Le Modbus reste actif. Vérification sur le serveur :
 `mosquitto_sub -h localhost -t 'uwiotys/#' -v`, puis
 `journalctl -u pont-lorawan -f` (lignes « µWiotys ... index=... »).
+
+### Essai du Heltec par µWiotys (10/12)
+
+Avec l'accord de Denys Boiteau :
+
+- `capteur_distance_b01` désactivé dans ChirpStack (un capteur ne doit être
+  déclaré que dans un seul des deux serveurs) ;
+- appareil `heltec-test` déclaré dans µWiotys : environnement
+  TestDenysIntégration, produit « B-METERS: IWM-LR3 », Protocol Id 3, même
+  DevEUI (`fda810ece8e5545b`) et même AppKey que dans ChirpStack ;
+- client MQTT activé comme ci-dessus, puis RST sur le Heltec.
+
+**Connexion** : JoinRequest à 16:04:14, JoinAccept à 16:04:19. Viennent
+ensuite trois trames vides (pas de port, seulement `LinkADRAns`) pendant
+que le serveur règle la radio du module, comme avec ChirpStack. Depuis
+16:05:38 : une trame par minute sur le port 1, plus aucun envoi du serveur.
+
+**Réception** : e6b (-30 à -41 dBm, même salle) et e70 (-104 à -108 dBm).
+Les envois du serveur passent tantôt par l'une, tantôt par l'autre, la
+JoinAccept par la e70 : le serveur tire au sort parmi les passerelles qui
+entendent assez bien le module. Le module les a toutes reçues.
+
+**Sortie MQTT** : µWiotys ajoute le DevEUI, en majuscules, au sujet réglé :
+`uwiotys/releves/FDA810ECE8E5545B`. Le pont écoute `uwiotys/#` et les
+reçoit. Un message (le premier, abrégé) :
+
+```json
+{
+  "deveui": "FDA810ECE8E5545B", "device_name": "heltec-test",
+  "device_id": "4255650028", "id_reference": 98, "version": 40701,
+  "timestamp": 1796915059, "uplink_fcnt": 0, "fport": 1,
+  "RSSI": -30, "SNR": 12, "SF": 7, "error": "",
+  "payload": "44613412000000000000001300",
+  "volume": 123461, "unit_volume": "0",
+  "inverse_volume": 0, "unit_inverse_volume": "0",
+  "channelA_currentState": 0, "channelB_currentState": 0,
+  "channelC_currentState": 0, "channelD_currentState": 0,
+  "channelE_currentState": 0, "channelF_currentState": 0,
+  "device_battery_percent": "100"
+}
+```
+
+**Comparaison avec notre décodeur** (7 trames, fCnt 0 et 4 à 9) :
+
+| Champ µWiotys | Reçu | Chez nous | Remarque |
+|---|---|---|---|
+| `volume` | 123461 à 123517 | `index_l` | identique sur les 7 trames |
+| `inverse_volume` | 0 | `reverse_l` | identique |
+| `unit_volume`, `unit_inverse_volume` | "0" | VIF 0x13 (litre) | code d'unité, sans doute « litre », à confirmer |
+| `channelA` à `channelF_currentState` | 0 | les six bits d'alarme | six champs pour six alarmes : correspondance à confirmer en forçant une alarme |
+| `device_battery_percent` | "100" | bit « pile faible » | déduit de l'alarme, pas une mesure |
+| `timestamp` | 1796915059 | horodatage | secondes depuis 1970 : 10/12 à 16:04:19 |
+| `RSSI`, `SNR` | -104, 8 | `mesures_radio` | ceux de la **première passerelle de la liste**, pas de la meilleure |
+
+Pas de température : le Heltec envoie la trame courte (13 octets). Le pont
+n'utilise que `deveui`, `timestamp`, `uplink_fcnt` et `payload`, qu'il
+décode lui-même : les codes d'unité et d'alarme de µWiotys ne le concernent
+pas. Ils comptent pour qui lit le Modbus (la GTB).
+
+Vérifié hors serveur : le pont tire de ces messages les mêmes relevés
+(index 123461 L à 15:04:19 UTC pour le premier) et ignore les trames vides.
+
+Effet visible dans Grafana : après le RST, le Heltec repart de son index de
+départ (123456 L), plus bas que son dernier relevé par ChirpStack. La vue
+`v_releves` met la consommation de ce relevé à NULL (index en recul), aucune
+alerte ne part ; la courbe d'index montre une marche vers le bas.
+
+**Revenir à ChirpStack** : désactiver le client MQTT si besoin, supprimer
+`heltec-test` dans µWiotys, réactiver `capteur_distance_b01` dans
+ChirpStack, RST sur le Heltec.
 
 ## Ce que ça change pour l'inversion
 
@@ -201,10 +271,10 @@ et à corriger avant la mise en exploitation.
    **Piste la plus simple, apparue ensuite** : activer le client MQTT de
    µWiotys vers notre broker (`10.100.1.251:1883`). Les relevés arrivent
    alors au fil de l'eau, à la seconde près, alarmes comprises, sans couper
-   le Modbus ; le pont les range dans `releves` (format des messages à
-   relever au premier envoi). À décider avec Denys Boiteau, puisque c'est
-   un réglage de µWiotys.
+   le Modbus ; le pont les range dans `releves`. **Activée et essayée le
+   10/12 avec l'accord de Denys Boiteau** (voir « Essai du Heltec par
+   µWiotys »).
 4. Ce que lit `10.100.1.4`, et les flux Node-RED (`http://localhost:1880`).
-5. Essai proposé, avec l'accord de Denys Boiteau : désactiver le Heltec dans
-   ChirpStack et le déclarer dans µWiotys avec le produit « B-METERS:
-   IWM-LR3 », pour vérifier le décodage de bout en bout.
+5. Fait le 10/12 : Heltec déclaré dans µWiotys avec le produit « B-METERS:
+   IWM-LR3 », décodage identique au nôtre. Reste à confirmer la
+   correspondance des voies A à F avec les alarmes, en forçant une alarme.
